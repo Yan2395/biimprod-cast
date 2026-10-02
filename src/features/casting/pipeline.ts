@@ -28,8 +28,8 @@ export const defaultRoles: CastingRole[] = [
 ];
 
 export const defaultAssignments: RoleAssignments = {
-  "role-lead": { "artem-sokolov-0": "audition", "dmitry-volkov-2": "selftape" },
-  "role-vera": { "marina-kovaleva-1": "callback", "elena-morozova-3": "applied" },
+  "role-lead": { artem: "audition", dmitry: "selftape" },
+  "role-vera": { marina: "callback", elena: "applied" },
 };
 
 export const TONE_CLASS: Record<PipelineStage["tone"], string> = {
