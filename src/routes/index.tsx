@@ -1,24 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CastingDashboard } from "@/components/casting-dashboard";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Кастинг-директор — база актёров и PDF-презентации" },
+      { name: "description", content: "Рабочая панель для импорта базы актёров, отбора кандидатов и создания PDF-презентаций." },
+      { property: "og:title", content: "Кастинг-директор" },
+      { property: "og:description", content: "Отбор актёров и создание презентаций для продюсеров." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  return <CastingDashboard />;
 }
