@@ -28,6 +28,7 @@ export interface PdfExportConfig {
   agencyName: string;
   castingDirectorName: string;
   contactDetails: string;
+  logoUrl: string;
   date: string;
   layoutTemplate: "2x2_grid" | "hero_single" | "compact_table";
   colorTheme: "dark" | "light" | "minimal";

@@ -17,6 +17,7 @@ export const defaultPdfConfig: PdfExportConfig = {
   agencyName: "",
   castingDirectorName: "",
   contactDetails: "",
+  logoUrl: "",
   date: new Date().toISOString().slice(0, 10),
   layoutTemplate: "2x2_grid",
   colorTheme: "dark",
