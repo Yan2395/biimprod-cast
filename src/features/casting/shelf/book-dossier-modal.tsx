@@ -26,7 +26,7 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
 
   return (
     <motion.div className="fixed inset-0 z-50 grid place-items-center bg-overlay/80 p-2 backdrop-blur-sm sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose} role="dialog" aria-modal="true" aria-label={`Досье: ${actor.fullName}`}>
-      <motion.div layoutId={reduce ? undefined : `book-${actor.id}`} onClick={(e) => e.stopPropagation()} className="relative w-full max-w-4xl" style={{ perspective: 2000 }}>
+      <motion.div {...(reduce ? {} : { layoutId: `book-${actor.id}` })} onClick={(e) => e.stopPropagation()} className="relative w-full max-w-4xl" style={{ perspective: 2000 }}>
         <button onClick={onClose} aria-label="Закрыть" className="absolute -top-3 right-0 z-30 grid size-9 place-items-center rounded-full bg-background/90 text-foreground shadow-lg sm:-right-3"><X className="size-4" /></button>
         <div className="relative grid max-h-[90vh] overflow-y-auto rounded-md shadow-2xl md:grid-cols-2 md:overflow-visible" style={{ transformStyle: "preserve-3d" }}>
           {/* Left page */}

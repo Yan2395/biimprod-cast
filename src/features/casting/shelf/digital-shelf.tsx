@@ -13,7 +13,7 @@ const RIBBON: Record<ActorProfile["status"], string> = {
 function ActorBook({ actor, selected, onOpen, onToggle }: { actor: ActorProfile; selected: boolean; onOpen: () => void; onToggle: () => void }) {
   const reduce = useReducedMotion();
   return (
-    <motion.div className="relative shrink-0" style={{ perspective: 1200 }} layoutId={reduce ? undefined : `book-${actor.id}`}>
+    <motion.div className="relative shrink-0" style={{ perspective: 1200 }} {...(reduce ? {} : { layoutId: `book-${actor.id}` })}>
       <motion.button
         type="button"
         onClick={onOpen}
