@@ -11,6 +11,9 @@ export const fieldAliases = {
   primaryPhotoUrl: ["фото", "главное фото", "photo", "headshot", "ссылка на фото"],
   videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel"],
   contacts: ["телефон", "контакты", "telegram", "связь", "phone"],
+  dayRate: ["ставка", "гонорар", "ставка за смену", "day rate", "rate"],
+  shoeSize: ["размер обуви", "обувь", "shoe size"],
+  clothingSize: ["размер одежды", "одежда", "clothing size"],
 } as const;
 
 export type MappableField = keyof typeof fieldAliases;
@@ -82,6 +85,9 @@ export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap
     const image = normalizeImageUrl(asText(mapping.primaryPhotoUrl ? row[mapping.primaryPhotoUrl] : ""));
     const video = normalizeVideoUrl(asText(mapping.videoShowreelUrl ? row[mapping.videoShowreelUrl] : ""));
     const extras = Object.fromEntries(Object.entries(row).filter(([key, value]) => !known.has(key) && asText(value)).map(([key, value]) => [key, asText(value)]));
-    return { id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", 18), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
+    const rate = mapping.dayRate ? asNumber(row[mapping.dayRate], 0) : 0;
+    const shoe = asText(mapping.shoeSize ? row[mapping.shoeSize] : ""); const cloth = asText(mapping.clothingSize ? row[mapping.clothingSize] : "");
+    const city = asText(mapping.location ? row[mapping.location] : "");
+    return { wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false }, financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" }, logistics: { cityOfOrigin: city, readyForExpeditions: false, unavailabilityDates: [] }, id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", 18), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
   });
 }

@@ -2,6 +2,9 @@ export interface CastingRole {
   id: string;
   title: string;
   description: string;
+  targetGender?: "male" | "female" | "any";
+  targetAgeRange?: [number, number];
+  targetHeightRange?: [number, number];
 }
 
 export interface PipelineStage {
@@ -23,8 +26,8 @@ export const defaultStages: PipelineStage[] = [
 ];
 
 export const defaultRoles: CastingRole[] = [
-  { id: "role-lead", title: "Андрей — главный герой", description: "Мужчина 27–35 лет, сдержанный, внутренний надлом, харизма без пафоса." },
-  { id: "role-vera", title: "Вера — сестра героя", description: "Женщина 24–32 лет, живая, ироничная, сильный характер." },
+  { id: "role-lead", title: "Андрей — главный герой", description: "Мужчина 27–35 лет, сдержанный, внутренний надлом, харизма без пафоса.", targetGender: "male", targetAgeRange: [27, 35], targetHeightRange: [178, 192] },
+  { id: "role-vera", title: "Вера — сестра героя", description: "Женщина 24–32 лет, живая, ироничная, сильный характер.", targetGender: "female", targetAgeRange: [24, 32], targetHeightRange: [160, 175] },
 ];
 
 export const defaultAssignments: RoleAssignments = {

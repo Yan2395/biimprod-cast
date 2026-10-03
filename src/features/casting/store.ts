@@ -13,6 +13,14 @@ interface CastingState {
   roles: CastingRole[];
   stages: PipelineStage[];
   assignments: RoleAssignments;
+  pitchingMode: boolean;
+  setPitchingMode: (v: boolean) => void;
+  pairNotes: Record<string, string>;
+  setPairNote: (a: string, b: string, note: string) => void;
+  budgetShifts: number;
+  setBudgetShifts: (n: number) => void;
+  budgetOvertime: number;
+  setBudgetOvertime: (n: number) => void;
   lastSheet: { url: string; mapping: ColumnMap } | null;
   setLastSheet: (value: { url: string; mapping: ColumnMap } | null) => void;
   replaceActors: (actors: ActorProfile[], sourceName: string) => void;
@@ -29,6 +37,8 @@ interface CastingState {
   assign: (roleId: string, actorId: string, stageId: string | null) => void;
 }
 
+export const pairKey = (a: string, b: string) => [a, b].sort().join("|");
+
 export const useCastingStore = create<CastingState>()(
   persist(
     (set) => ({
@@ -40,6 +50,14 @@ export const useCastingStore = create<CastingState>()(
       stages: defaultStages,
       assignments: defaultAssignments,
       lastSheet: null,
+      pitchingMode: false,
+      setPitchingMode: (pitchingMode) => set({ pitchingMode }),
+      pairNotes: {},
+      setPairNote: (a, b, note) => set((s) => ({ pairNotes: { ...s.pairNotes, [pairKey(a, b)]: note } })),
+      budgetShifts: 10,
+      setBudgetShifts: (budgetShifts) => set({ budgetShifts: Math.max(0, budgetShifts) }),
+      budgetOvertime: 0,
+      setBudgetOvertime: (budgetOvertime) => set({ budgetOvertime: Math.max(0, budgetOvertime) }),
       setLastSheet: (lastSheet) => set({ lastSheet }),
       replaceActors: (actors, sourceName) => set({ actors, sourceName, selectedIds: [], assignments: {} }),
       toggleSelected: (id) => set((state) => ({ selectedIds: state.selectedIds.includes(id) ? state.selectedIds.filter((item) => item !== id) : [...state.selectedIds, id] })),
@@ -63,6 +81,6 @@ export const useCastingStore = create<CastingState>()(
         return { assignments: { ...s.assignments, [roleId]: current } };
       }),
     }),
-    { name: "casting-director-workspace-v1", version: 3, migrate: (persisted) => { const p = { roles: defaultRoles, stages: defaultStages, assignments: defaultAssignments, lastSheet: null, ...(persisted as object) } as CastingState; const cfg = p.pdfConfig ?? defaultPdfConfig; return { ...p, pdfConfig: { ...cfg, visibleFields: { ...defaultPdfConfig.visibleFields, ...cfg.visibleFields } } } as never; } },
+    { name: "casting-director-workspace-v1", version: 4, migrate: (persisted) => { const p = { roles: defaultRoles, stages: defaultStages, assignments: defaultAssignments, lastSheet: null, pitchingMode: false, pairNotes: {}, budgetShifts: 10, budgetOvertime: 0, ...(persisted as object) } as CastingState; const cfg = p.pdfConfig ?? defaultPdfConfig; return { ...p, pdfConfig: { ...cfg, visibleFields: { ...defaultPdfConfig.visibleFields, ...cfg.visibleFields } } } as never; } },
   ),
 );
