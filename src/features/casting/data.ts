@@ -22,5 +22,5 @@ export const defaultPdfConfig: PdfExportConfig = {
   layoutTemplate: "2x2_grid",
   colorTheme: "dark",
   externalMode: true,
-  visibleFields: { showAge: true, showHeight: true, showLocation: true, showNotes: true, showQrCodeVideo: true },
+  visibleFields: { showContacts: true, showAge: true, showHeight: true, showLocation: true, showNotes: true, showQrCodeVideo: true },
 };

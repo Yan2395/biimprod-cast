@@ -32,7 +32,7 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
   const drawHeader = () => { pdf.setFillColor(...bg); pdf.rect(0, 0, 210, 297, "F"); pdf.setTextColor(...fg); pdf.setFont("DejaVuSans", "bold"); pdf.setFontSize(15); pdf.text(config.projectTitle || "Кастинг-презентация", 14, 14); pdf.setFont("DejaVuSans", "normal"); pdf.setFontSize(8); pdf.text([config.clientName, config.date].filter(Boolean).join(" / "), 14, 20); };
   if (config.layoutTemplate === "compact_table") {
     drawHeader(); let y = 31;
-    for (const actor of actors) { if (y > 278) { pdf.addPage(); drawHeader(); y = 31; } pdf.setFont("DejaVuSans", "bold"); pdf.setFontSize(10); pdf.text(actor.fullName, 14, y); pdf.setFont("DejaVuSans", "normal"); pdf.setFontSize(8); const details = [config.visibleFields.showAge ? `${actor.age} лет` : "", config.visibleFields.showHeight ? `${actor.height} см` : "", config.visibleFields.showLocation ? actor.location : ""].filter(Boolean).join(" / "); pdf.text(details, 83, y); if (!config.externalMode && actor.contacts.phone) pdf.text(actor.contacts.phone, 154, y); pdf.setDrawColor(90); pdf.line(14, y + 3, 196, y + 3); y += 11; }
+    for (const actor of actors) { if (y > 278) { pdf.addPage(); drawHeader(); y = 31; } pdf.setFont("DejaVuSans", "bold"); pdf.setFontSize(10); pdf.text(actor.fullName, 14, y); pdf.setFont("DejaVuSans", "normal"); pdf.setFontSize(8); const details = [config.visibleFields.showAge ? `${actor.age} лет` : "", config.visibleFields.showHeight ? `${actor.height} см` : "", config.visibleFields.showLocation ? actor.location : ""].filter(Boolean).join(" / "); pdf.text(details, 83, y); if (!config.externalMode && config.visibleFields.showContacts && actor.contacts.phone) pdf.text(actor.contacts.phone, 154, y); pdf.setDrawColor(90); pdf.line(14, y + 3, 196, y + 3); y += 11; }
   } else {
     const perPage = config.layoutTemplate === "hero_single" ? 1 : 4;
     for (let start = 0; start < actors.length; start += perPage) {
@@ -45,7 +45,7 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
         if (photo) { try { pdf.addImage(photo, "JPEG", x, y, w, h, undefined, "FAST"); } catch { pdf.setFillColor(35, 45, 62); pdf.rect(x, y, w, h, "F"); } } else { pdf.setFillColor(35, 45, 62); pdf.rect(x, y, w, h, "F"); }
         const tx = hero ? 122 : x; const ty = hero ? 38 : y + h + 7; pdf.setTextColor(...fg); pdf.setFont("DejaVuSans", "bold"); pdf.setFontSize(hero ? 18 : 11); pdf.text(actor.fullName, tx, ty, { maxWidth: hero ? 70 : w }); pdf.setFont("DejaVuSans", "normal"); pdf.setFontSize(8); const details = [config.visibleFields.showAge ? `${actor.age} лет` : "", config.visibleFields.showHeight ? `${actor.height} см` : "", config.visibleFields.showLocation ? actor.location : ""].filter(Boolean).join(" / "); pdf.text(details, tx, ty + 7, { maxWidth: hero ? 70 : w });
         if (hero && config.visibleFields.showNotes && actor.directorNotes) pdf.text(actor.directorNotes, tx, ty + 17, { maxWidth: 68 });
-        if (hero && !config.externalMode && actor.contacts.phone) pdf.text(actor.contacts.phone, tx, ty + 31);
+        if (hero && !config.externalMode && config.visibleFields.showContacts && actor.contacts.phone) pdf.text(actor.contacts.phone, tx, ty + 31);
         if (hero && config.visibleFields.showQrCodeVideo && actor.videoShowreelUrl) { const qr = await QRCode.toDataURL(actor.videoShowreelUrl, { margin: 1 }); pdf.addImage(qr, "PNG", tx, 99, 35, 35); }
       }
     }
