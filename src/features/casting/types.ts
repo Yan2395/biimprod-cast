@@ -1,6 +1,6 @@
 export type ActorGender = "male" | "female" | "other";
 export type ActorStatus = "new" | "shortlist" | "audition" | "rejected";
-export type ViewMode = "grid" | "table";
+export type ViewMode = "grid" | "table" | "shelf";
 export type SortMode = "date" | "age-asc" | "age-desc" | "height-asc" | "height-desc" | "rating-desc";
 
 export interface ActorProfile {
@@ -34,6 +34,7 @@ export interface PdfExportConfig {
   colorTheme: "dark" | "light" | "minimal";
   externalMode: boolean;
   visibleFields: {
+    showContacts: boolean;
     showAge: boolean;
     showHeight: boolean;
     showLocation: boolean;

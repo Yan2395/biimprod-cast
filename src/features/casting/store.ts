@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { demoActors, defaultPdfConfig } from "./data";
 import { defaultAssignments, defaultRoles, defaultStages, newId, type CastingRole, type PipelineStage, type RoleAssignments } from "./pipeline";
 import type { ActorProfile, ActorStatus, PdfExportConfig } from "./types";
+import type { ColumnMap } from "./import";
 
 interface CastingState {
   actors: ActorProfile[];
@@ -12,6 +13,8 @@ interface CastingState {
   roles: CastingRole[];
   stages: PipelineStage[];
   assignments: RoleAssignments;
+  lastSheet: { url: string; mapping: ColumnMap } | null;
+  setLastSheet: (value: { url: string; mapping: ColumnMap } | null) => void;
   replaceActors: (actors: ActorProfile[], sourceName: string) => void;
   toggleSelected: (id: string) => void;
   selectShortlist: () => void;
@@ -36,6 +39,8 @@ export const useCastingStore = create<CastingState>()(
       roles: defaultRoles,
       stages: defaultStages,
       assignments: defaultAssignments,
+      lastSheet: null,
+      setLastSheet: (lastSheet) => set({ lastSheet }),
       replaceActors: (actors, sourceName) => set({ actors, sourceName, selectedIds: [], assignments: {} }),
       toggleSelected: (id) => set((state) => ({ selectedIds: state.selectedIds.includes(id) ? state.selectedIds.filter((item) => item !== id) : [...state.selectedIds, id] })),
       selectShortlist: () => set((state) => ({ selectedIds: state.actors.filter((actor) => actor.status === "shortlist").map((actor) => actor.id) })),
@@ -58,6 +63,6 @@ export const useCastingStore = create<CastingState>()(
         return { assignments: { ...s.assignments, [roleId]: current } };
       }),
     }),
-    { name: "casting-director-workspace-v1", version: 2, migrate: (persisted) => ({ roles: defaultRoles, stages: defaultStages, assignments: defaultAssignments, ...(persisted as object) }) as never },
+    { name: "casting-director-workspace-v1", version: 3, migrate: (persisted) => { const p = { roles: defaultRoles, stages: defaultStages, assignments: defaultAssignments, lastSheet: null, ...(persisted as object) } as CastingState; const cfg = p.pdfConfig ?? defaultPdfConfig; return { ...p, pdfConfig: { ...cfg, visibleFields: { ...defaultPdfConfig.visibleFields, ...cfg.visibleFields } } } as never; } },
   ),
 );

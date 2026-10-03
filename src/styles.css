@@ -197,3 +197,13 @@
 @utility shadow-glow { box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 12px 35px color-mix(in oklab, var(--primary) 15%, transparent); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+/* ===== Skeuomorphic digital shelf ===== */
+:root { --wood: oklch(0.36 0.07 45); --wood-dark: oklch(0.24 0.05 40); --wood-light: oklch(0.5 0.08 55); --paper: oklch(0.94 0.03 85); --paper-ink: oklch(0.25 0.03 50); --stamp: oklch(0.52 0.19 27); --foil: oklch(0.82 0.12 85); --leather: oklch(0.3 0.06 30); --ribbon-blue: oklch(0.55 0.14 250); --ribbon-red: oklch(0.38 0.13 25); }
+@theme inline { --color-paper: var(--paper); --color-paper-ink: var(--paper-ink); --color-stamp: var(--stamp); --color-foil: var(--foil); --font-typewriter: "Special Elite", "Courier New", monospace; }
+@utility shelf-room { background: radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--foil) 30%, transparent), transparent 60%), linear-gradient(var(--wood-dark), color-mix(in oklab, var(--wood-dark) 70%, black)); box-shadow: inset 0 0 120px color-mix(in oklab, black 70%, transparent); }
+@utility shelf-plank { height: 22px; background: repeating-linear-gradient(90deg, transparent 0 37px, color-mix(in oklab, black 10%, transparent) 37px 39px), linear-gradient(var(--wood-light), var(--wood) 45%, var(--wood-dark)); box-shadow: 0 1px 0 color-mix(in oklab, white 25%, transparent) inset, 0 14px 22px color-mix(in oklab, black 65%, transparent); }
+@utility book-spine { transform-style: preserve-3d; background: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in oklab, black 8%, transparent) 3px 4px), linear-gradient(90deg, color-mix(in oklab, var(--leather) 70%, black), var(--leather) 25%, color-mix(in oklab, var(--leather) 85%, white) 50%, var(--leather) 75%, color-mix(in oklab, var(--leather) 60%, black)); box-shadow: 4px 0 10px color-mix(in oklab, black 50%, transparent), inset 0 0 0 1px color-mix(in oklab, black 40%, transparent); }
+@utility foil { color: var(--foil); text-shadow: 0 1px 0 color-mix(in oklab, black 60%, transparent), 0 -1px 0 color-mix(in oklab, white 25%, transparent); }
+@utility paper-page { background: radial-gradient(ellipse at 30% 20%, transparent 50%, color-mix(in oklab, var(--wood-light) 18%, transparent)), var(--paper); color: var(--paper-ink); }
+@utility rubber-stamp { color: var(--stamp); border: 3px double var(--stamp); opacity: .85; transform: rotate(-8deg); letter-spacing: .12em; }
