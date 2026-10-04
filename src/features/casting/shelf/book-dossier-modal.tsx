@@ -1,3 +1,4 @@
+import { LogisticsPanel } from "../logistics/logistics-panel";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import QRCode from "qrcode";
@@ -60,6 +61,7 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
                   {actor.experienceText && <p className="text-sm leading-relaxed">{actor.experienceText}</p>}
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-typewriter text-xs">{Object.entries(actor.customFields).slice(0, 6).map(([k, v]) => <div key={k} className="contents"><dt className="opacity-60">{k}</dt><dd>{v}</dd></div>)}</dl>
                   <label className="block"><span className="font-typewriter text-xs opacity-60">Заметки режиссёра</span><textarea value={actor.directorNotes} maxLength={2000} onChange={(e) => updateActor(actor.id, { directorNotes: e.target.value })} rows={4} className="mt-1 w-full resize-none border-0 bg-[repeating-linear-gradient(transparent_0_23px,color-mix(in_oklab,var(--paper-ink)_18%,transparent)_23px_24px)] font-typewriter text-sm leading-6 text-paper-ink outline-none" placeholder="Пишите здесь…" /></label>
+                  <details className="rounded border border-paper-ink/30 p-2"><summary className="cursor-pointer font-typewriter text-xs uppercase">Логистика и финансы</summary><div className="mt-2"><LogisticsPanel actor={actor} paper /></div></details>
                   <div className="flex flex-wrap gap-2">
                     {phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1 rounded border border-paper-ink/40 px-2 py-1 text-xs"><Phone className="size-3" />Позвонить</a>}
                     {tg && <a href={`https://t.me/${encodeURIComponent(tg.replace(/^@/, ""))}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded border border-paper-ink/40 px-2 py-1 text-xs"><Send className="size-3" />Telegram</a>}
