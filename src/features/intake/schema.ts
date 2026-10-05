@@ -22,7 +22,7 @@ export const emptyIntake: IntakeForm = {
 export function normalizeInstagram(v: string): string {
   const s = v.trim(); if (!s) return "";
   const m = s.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
-  const handle = (m ? m[1] : s.replace(/^@/, "")).replace(/[^A-Za-z0-9._]/g, "");
+  const handle = (m?.[1] ?? s.replace(/^@/, "")).replace(/[^A-Za-z0-9._]/g, "");
   return handle ? `https://instagram.com/${handle}` : "";
 }
 export const instagramHandle = (url: string) => url.replace(/^https:\/\/instagram\.com\//, "@");
