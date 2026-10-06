@@ -19,7 +19,9 @@
  */
 
 @theme inline {
-  --font-display: "Unbounded", sans-serif;
+  --font-display: "Inter", sans-serif;
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-darkest: var(--primary-darkest);
   --font-sans: "Inter", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -73,48 +75,52 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 0.875rem;
+  --background: oklch(0.97 0.004 247);
+  --foreground: oklch(0.22 0.004 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.22 0.004 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-  --rating: oklch(0.78 0.13 83);
-  --success: oklch(0.72 0.16 156);
-  --warning: oklch(0.7 0.16 52);
-  --overlay: oklch(0.06 0.02 260 / 80%);
-  --workspace: oklch(0.94 0.01 250);
-  --preview: oklch(0.98 0.005 250);
-  --preview-foreground: oklch(0.15 0.025 260);
-  --preview-line: oklch(0.8 0.015 250);
-  --border-strong: oklch(0.75 0.025 250);
+  --popover-foreground: oklch(0.22 0.004 265);
+  --primary: oklch(0.64 0.16 152);
+  --primary-foreground: oklch(1 0 0);
+  --primary-deep: oklch(0.54 0.14 152);
+  --primary-darkest: oklch(0.41 0.1 152);
+  --gradient-balance: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 55%, var(--primary-darkest) 100%);
+  --shadow-soft: 0 1px 2px oklch(0.22 0.004 265 / 4%), 0 6px 20px oklch(0.22 0.004 265 / 6%);
+  --secondary: oklch(0.955 0.006 247);
+  --secondary-foreground: oklch(0.22 0.004 265);
+  --muted: oklch(0.955 0.006 247);
+  --muted-foreground: oklch(0.52 0.012 260);
+  --accent: oklch(0.95 0.04 152);
+  --accent-foreground: oklch(0.41 0.1 152);
+  --destructive: oklch(0.58 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.92 0.006 250);
+  --input: oklch(0.92 0.006 250);
+  --ring: oklch(0.64 0.16 152);
+  --chart-1: oklch(0.64 0.16 152);
+  --chart-2: oklch(0.54 0.14 152);
+  --chart-3: oklch(0.41 0.1 152);
+  --chart-4: oklch(0.78 0.13 83);
+  --chart-5: oklch(0.7 0.16 52);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.22 0.004 265);
+  --sidebar-primary: oklch(0.64 0.16 152);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.95 0.04 152);
+  --sidebar-accent-foreground: oklch(0.41 0.1 152);
+  --sidebar-border: oklch(0.92 0.006 250);
+  --sidebar-ring: oklch(0.64 0.16 152);
+  --rating: oklch(0.68 0.15 70);
+  --success: oklch(0.64 0.16 152);
+  --warning: oklch(0.66 0.16 52);
+  --overlay: oklch(0.22 0.004 265 / 45%);
+  --workspace: oklch(0.955 0.006 247);
+  --preview: oklch(1 0 0);
+  --preview-foreground: oklch(0.22 0.004 265);
+  --preview-line: oklch(0.88 0.006 250);
+  --border-strong: oklch(0.82 0.01 250);
 }
 
 .dark {
@@ -170,25 +176,28 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    background-image: radial-gradient(120% 60% at 12% -8%, oklch(0.31 0.07 256 / 60%) 0%, transparent 55%), radial-gradient(90% 55% at 100% 0%, oklch(0.23 0.06 270 / 55%) 0%, transparent 50%), linear-gradient(180deg, oklch(0.13 0.026 260), oklch(0.09 0.02 260));
-    background-attachment: fixed;
-  }
+      }
 
   button, a, input, select, textarea { outline-color: var(--color-ring); }
 }
 
-@utility primary-button { @apply rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45; }
-@utility secondary-button { @apply rounded-lg border border-border bg-muted/30 px-3.5 py-2 text-sm font-medium text-foreground transition hover:bg-muted/60; }
-@utility icon-button { @apply grid size-9 place-items-center rounded-lg border border-border bg-muted/30 text-muted-foreground transition hover:text-foreground; }
-@utility toolbar-button { @apply flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border bg-muted/25 px-3 text-sm text-muted-foreground transition hover:text-foreground; }
-@utility view-button { @apply grid size-7 place-items-center rounded-md text-muted-foreground; }
-@utility view-button-active { @apply bg-primary/20 text-primary; }
-@utility metric { @apply rounded-lg border border-border bg-muted/20 px-3 py-2; & strong { @apply block font-display text-lg leading-none; } & span { @apply mt-1 block text-[10px] text-muted-foreground; } }
+@utility primary-button { @apply rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:cursor-not-allowed disabled:opacity-45; }
+@utility secondary-button { @apply rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted; }
+@utility icon-button { @apply grid size-9 place-items-center rounded-xl bg-muted text-muted-foreground transition hover:text-foreground; }
+@utility toolbar-button { @apply flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-sm text-foreground transition hover:border-primary/40; }
+@utility view-button { @apply grid size-8 place-items-center rounded-lg text-muted-foreground; }
+@utility view-button-active { @apply bg-card text-primary; box-shadow: var(--shadow-soft); }
+@utility metric { @apply rounded-2xl bg-card px-3.5 py-2.5; box-shadow: var(--shadow-soft); & strong { @apply block text-xl font-bold leading-none; } & span { @apply mt-1 block text-[11px] text-muted-foreground; } }
 @utility field-label { @apply mb-1.5 block text-xs font-medium text-muted-foreground; }
-@utility field { @apply w-full rounded-lg border border-border bg-background/55 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none; }
-@utility chip { @apply rounded-lg border border-border bg-muted/25 px-2.5 py-1.5 text-xs text-muted-foreground transition hover:text-foreground; }
-@utility chip-active { @apply border-primary/45 bg-primary/15 text-primary; }
-@utility counter { @apply rounded-full bg-primary/20 px-1.5 text-[10px] text-primary; }
+@utility field { @apply w-full rounded-xl border border-border bg-muted px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:bg-card focus:outline-none; }
+@utility chip { @apply rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition hover:text-foreground; }
+@utility chip-active { @apply border-primary bg-primary text-primary-foreground hover:text-primary-foreground; }
+@utility counter { @apply rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground; }
+@utility bank-card { @apply rounded-2xl bg-card; box-shadow: var(--shadow-soft); }
+@utility balance-card { @apply rounded-3xl text-primary-foreground; background: var(--gradient-balance); box-shadow: 0 12px 30px color-mix(in oklab, var(--primary) 30%, transparent); }
+@utility pill-tabs { @apply grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-muted p-1; }
+@utility pill-tab { @apply rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition; }
+@utility pill-tab-active { @apply bg-card text-foreground; box-shadow: var(--shadow-soft); }
 @utility status { @apply max-w-32 appearance-none rounded-full border px-2 py-1 text-[10px] font-medium outline-none; }
 @utility status-new { @apply border-border bg-muted/40 text-muted-foreground; }
 @utility status-shortlist { @apply border-primary/25 bg-primary/15 text-primary; }
