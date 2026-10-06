@@ -2,7 +2,7 @@ export type ActorGender = "male" | "female" | "other";
 export type ActorStatus = "new" | "shortlist" | "audition" | "rejected";
 export type ViewMode = "grid" | "table" | "shelf" | "breakdown" | "chemistry";
 export type TaxStatus = "individual_entrepreneur" | "self_employed" | "gph" | "llc";
-export const TAX_LABELS: Record<TaxStatus, string> = { individual_entrepreneur: "ИП", self_employed: "Самозанятый", gph: "ГПХ", llc: "ООО" };
+export const TAX_LABELS: Record<TaxStatus, string> = { individual_entrepreneur: "ИП", self_employed: "Самозанятый", gph: "ГПХ (физлицо)", llc: "ТОО" };
 export interface Wardrobe { shoeSize?: string; clothingSize?: string; headSize?: string; bustWaistHips?: string; tattoosOrScars?: string; hairModificationAllowed: boolean }
 export interface Financials { dayRate: number; overtimeHourlyRate: number; taxStatus: TaxStatus; buyoutRights: string }
 export interface Logistics { cityOfOrigin: string; passportValidUntil?: string; readyForExpeditions: boolean; unavailabilityDates: string[] }

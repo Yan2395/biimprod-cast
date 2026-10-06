@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Wallet } from "lucide-react";
 import { useCastingStore } from "../store";
-import { formatRub } from "../matching";
+import { formatKzt } from "../matching";
 import { TAX_LABELS, type ActorProfile, type Financials, type Logistics, type TaxStatus, type Wardrobe } from "../types";
 
 const defWardrobe: Wardrobe = { hairModificationAllowed: false };
@@ -30,8 +30,8 @@ export function LogisticsPanel({ actor, paper = false }: { actor: ActorProfile; 
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={w.hairModificationAllowed} onChange={(e) => setW({ hairModificationAllowed: e.target.checked })} />Можно менять причёску / цвет волос</label>
       </div></section>
       {!pitching && <section><h4 className={heading}>Финансы</h4><div className="mt-2 grid grid-cols-2 gap-2">
-        <label><span className={label}>Ставка за смену 12 ч, ₽</span><input type="number" min={0} className={field} value={f.dayRate || ""} onChange={(e) => setF({ dayRate: Math.max(0, Number(e.target.value) || 0) })} /></label>
-        <label><span className={label}>Переработка, ₽/час</span><input type="number" min={0} className={field} value={f.overtimeHourlyRate || ""} onChange={(e) => setF({ overtimeHourlyRate: Math.max(0, Number(e.target.value) || 0) })} /></label>
+        <label><span className={label}>Ставка за смену 12 ч, ₸</span><input type="number" min={0} className={field} value={f.dayRate || ""} onChange={(e) => setF({ dayRate: Math.max(0, Number(e.target.value) || 0) })} /></label>
+        <label><span className={label}>Переработка, ₸/час</span><input type="number" min={0} className={field} value={f.overtimeHourlyRate || ""} onChange={(e) => setF({ overtimeHourlyRate: Math.max(0, Number(e.target.value) || 0) })} /></label>
         <label><span className={label}>Налоговый статус</span><select className={field} value={f.taxStatus} onChange={(e) => setF({ taxStatus: e.target.value as TaxStatus })}>{(Object.keys(TAX_LABELS) as TaxStatus[]).map((t) => <option key={t} value={t}>{TAX_LABELS[t]}</option>)}</select></label>
         <label><span className={label}>Права выкупа</span><input className={field} maxLength={200} placeholder="Казахстан / Интернет / 1 год" value={f.buyoutRights} onChange={(e) => setF({ buyoutRights: e.target.value })} /></label>
       </div></section>}
@@ -58,8 +58,8 @@ export function BudgetWidget() {
         <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">Смен<input type="number" min={0} className="field h-8 w-20" value={shifts} onChange={(e) => setShifts(Number(e.target.value) || 0)} /></label>
         <label className="flex items-center gap-2 text-xs text-muted-foreground">Часов переработки на актёра<input type="number" min={0} className="field h-8 w-20" value={ot} onChange={(e) => setOt(Number(e.target.value) || 0)} /></label>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2 text-xs">{rows.map(({ a, cost }) => <span key={a.id} className="chip">{a.fullName}: {a.financials?.dayRate ? formatRub(cost) : "ставка не указана"}</span>)}{!rows.length && <span className="text-muted-foreground">Шорт-лист пуст.</span>}</div>
-      <p className="mt-3 font-display text-xl text-rating">{formatRub(total)}</p>
+      <div className="mt-3 flex flex-wrap gap-2 text-xs">{rows.map(({ a, cost }) => <span key={a.id} className="chip">{a.fullName}: {a.financials?.dayRate ? formatKzt(cost) : "ставка не указана"}</span>)}{!rows.length && <span className="text-muted-foreground">Шорт-лист пуст.</span>}</div>
+      <p className="mt-3 font-display text-xl text-rating">{formatKzt(total)}</p>
     </section>
   );
 }
