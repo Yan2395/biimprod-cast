@@ -63,12 +63,13 @@ export function ProducerCalculator() {
 
   return (
     <div className="space-y-5 p-5">
-      <div className="flex gap-2"><button className={`chip ${tab === "lp" ? "chip-active" : ""}`} onClick={() => setTab("lp")}>Линейный продюсер · сметы по сменам</button><button className={`chip ${tab === "ep" ? "chip-active" : ""}`} onClick={() => setTab("ep")}>Исполнительный продюсер · сводный бюджет</button></div>
+      <div className="balance-card p-5"><span className="text-xs opacity-80">Итого актёрский департамент</span><p className="mt-1 font-display text-3xl font-bold">{formatKzt(grand)}</p><p className="mt-2 text-xs opacity-80">Актёров: {rows.length} · смен: {totalShifts}</p></div>
+      <div className="pill-tabs"><button className={`pill-tab ${tab === "lp" ? "pill-tab-active" : ""}`} onClick={() => setTab("lp")}>Линейный продюсер</button><button className={`pill-tab ${tab === "ep" ? "pill-tab-active" : ""}`} onClick={() => setTab("ep")}>Исполнительный продюсер</button></div>
       {tab === "lp" ? <>
         <p className="text-xs text-muted-foreground">В расчёт попадают актёры в шорт-листе и на пробах. Ставки берутся из вкладки «Логистика и финансы» в карточке актёра. Все суммы — в тенге (₸).</p>
         {!rows.length && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Добавьте актёров в шорт-лист, чтобы рассчитать смету.</p>}
         <div className="space-y-3">{rows.map(({ a, plan, c }) => (
-          <div key={a.id} className="rounded-xl border border-border bg-card p-3">
+          <div key={a.id} className="bank-card p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2"><strong className="font-display text-sm">{a.fullName}</strong><span className="text-xs text-muted-foreground">{formatKzt(a.financials?.dayRate ?? 0)} / смена · {TAX_LABELS[a.financials?.taxStatus ?? "self_employed"]}</span></div>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
               <Num label="Смены (12 ч)" value={plan.shifts} onChange={(n) => setPlan(a.id, { shifts: n })} />
@@ -79,7 +80,7 @@ export function ProducerCalculator() {
             </div>
             <div className="mt-2 flex flex-wrap gap-2 text-xs"><span className="chip">Гонорар {formatKzt(c.fee)}</span>{c.taxes > 0 && <span className="chip">Налоги {formatKzt(c.taxes)}</span>}{c.logistics > 0 && <span className="chip">Экспедиция {formatKzt(c.logistics)}</span>}<span className="chip">Питание {formatKzt(c.catering)}</span>{c.agency > 0 && <span className="chip">Агентство {formatKzt(c.agency)}</span>}<span className="chip chip-active">Итого {formatKzt(c.total)}</span></div>
           </div>))}</div>
-        <section className="rounded-xl border border-border p-3"><h3 className="mb-2 font-display text-sm">Нормативы площадки</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <section className="bank-card p-3"><h3 className="mb-2 font-display text-sm">Нормативы площадки</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Num label="Коэф. ночной смены" step={0.1} value={s.nightCoef} onChange={(n) => setSettings({ nightCoef: n })} />
           <Num label="Доля ставки за репетицию" step={0.1} value={s.prepRatio} onChange={(n) => setSettings({ prepRatio: n })} />
           <Num label="Суточные, ₸/день" value={s.perDiem} onChange={(n) => setSettings({ perDiem: n })} />
@@ -93,15 +94,15 @@ export function ProducerCalculator() {
           ["Гонорары актёров (ФОТ)", fees], ["Налоги и отчисления РК", taxes], ["Агентские комиссии", agency], ["Экспедиции и логистика", logistics],
           ["Питание на площадке", catering], ["Грим и костюм", s.wardrobe * rows.length], ["Выкуп прав (байауты)", s.buyout], [`Резерв ${s.contingencyPct}%`, contingency],
         ] as [string, number][]).map(([l, v]) => <div key={l} className="flex justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm"><span className="text-muted-foreground">{l}</span><strong>{formatKzt(v)}</strong></div>)}</div>
-        <div className="rounded-xl border border-rating/40 bg-rating/10 p-4"><span className="text-xs text-muted-foreground">Итого актёрский департамент</span><p className="font-display text-2xl text-rating">{formatKzt(grand)}</p>
+        <div className="bank-card p-4"><span className="text-xs text-muted-foreground">Итого актёрский департамент</span><p className="font-display text-2xl text-primary">{formatKzt(grand)}</p>
           <p className="mt-1 text-xs text-muted-foreground">Актёров: {rows.length} · смен: {totalShifts} · средняя стоимость смены: {formatKzt(totalShifts ? grand / totalShifts : 0)}{s.productionBudget > 0 && ` · доля в бюджете проекта: ${((grand / s.productionBudget) * 100).toFixed(1)}%`}</p></div>
-        <section className="rounded-xl border border-border p-3"><h3 className="mb-2 font-display text-sm">Параметры бюджета</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <section className="bank-card p-3"><h3 className="mb-2 font-display text-sm">Параметры бюджета</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Num label="Бюджет проекта, ₸" value={s.productionBudget} onChange={(n) => setSettings({ productionBudget: n })} />
           <Num label="Выкуп прав, ₸" value={s.buyout} onChange={(n) => setSettings({ buyout: n })} />
           <Num label="Агентство, %" value={s.agencyPct} onChange={(n) => setSettings({ agencyPct: n })} />
           <Num label="Резерв, %" value={s.contingencyPct} onChange={(n) => setSettings({ contingencyPct: n })} />
         </div></section>
-        <section className="rounded-xl border border-border p-3"><h3 className="mb-2 font-display text-sm">Налоги Казахстана (ставки можно изменить)</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <section className="bank-card p-3"><h3 className="mb-2 font-display text-sm">Налоги Казахстана (ставки можно изменить)</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           <Num label="ИП упрощёнка, %" value={s.taxRates.individual_entrepreneur} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, individual_entrepreneur: n } })} />
           <Num label="Самозанятый, %" value={s.taxRates.self_employed} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, self_employed: n } })} />
           <Num label="ГПХ удержания, %" value={s.taxRates.gph} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, gph: n } })} />
