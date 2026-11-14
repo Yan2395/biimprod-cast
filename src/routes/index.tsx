@@ -1,17 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CastingDashboard } from "@/components/casting-dashboard";
+import { SITE_NAME, SITE_DESCRIPTION, siteHead } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Кастинг-директор — база актёров и PDF-презентации" },
-      { name: "description", content: "Рабочая панель для импорта базы актёров, отбора кандидатов и создания PDF-презентаций." },
-      { property: "og:title", content: "Кастинг-директор" },
-      { property: "og:description", content: "Отбор актёров и создание презентаций для продюсеров." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => siteHead(`${SITE_NAME} — «Пепел и свет» · рабочая база`, SITE_DESCRIPTION, "/", true),
   component: Index,
 });
 

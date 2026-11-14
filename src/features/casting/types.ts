@@ -14,6 +14,7 @@ export interface ActorProfile {
   gender: ActorGender;
   age: number;
   height: number;
+  weight?: number;
   location: string;
   contacts: { phone?: string; telegram?: string; whatsapp?: string; rawText?: string };
   primaryPhotoUrl: string;
@@ -59,6 +60,8 @@ export interface Filters {
   maxAge: number;
   minHeight: number;
   maxHeight: number;
+  minWeight: number;
+  maxWeight: number;
   hasVideo: boolean;
 }
 

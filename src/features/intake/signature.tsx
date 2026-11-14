@@ -1,0 +1,8 @@
+import { useEffect, useRef, type PointerEvent } from 'react';
+import { Button } from '@/components/ui/button';
+export function Signature({ value, onChange, title, clear }: {value:string;onChange:(v:string)=>void;title:string;clear:string}) {
+ const canvas = useRef<HTMLCanvasElement>(null); const drawing = useRef(false); const moved = useRef(false);
+ useEffect(()=>{const c=canvas.current;const ctx=c?.getContext('2d');if(!c||!ctx)return;ctx.clearRect(0,0,c.width,c.height); if(value){const image=new Image(); image.onload=()=>ctx.drawImage(image,0,0,c.width,c.height);image.src=value;}},[value]);
+ const point=(e:PointerEvent<HTMLCanvasElement>)=>{const r=e.currentTarget.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*180/r.height];};
+ return <div><span className="field-label">{title}</span><canvas ref={canvas} width={600} height={180} aria-label={title} className="h-[180px] w-full touch-none rounded-lg border border-border bg-card" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drawing.current=true;moved.current=false;const ctx=e.currentTarget.getContext('2d');const [x,y]=point(e);if(ctx){ctx.strokeStyle=getComputedStyle(e.currentTarget).color;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x??0,y??0);}}} onPointerMove={e=>{if(!drawing.current)return;const [x,y]=point(e);const ctx=e.currentTarget.getContext('2d');ctx?.lineTo(x??0,y??0);ctx?.stroke();moved.current=true;}} onPointerUp={e=>{drawing.current=false;if(moved.current)onChange(e.currentTarget.toDataURL('image/png'));}} onPointerCancel={()=>{drawing.current=false;}}/><Button type="button" variant="ghost" className="mt-2" onClick={()=>onChange('')}>{clear}</Button></div>;
+}

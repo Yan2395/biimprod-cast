@@ -3,17 +3,19 @@ import * as XLSX from "xlsx";
 import type { ActorGender, ActorProfile, ActorStatus } from "./types";
 
 export const fieldAliases = {
-  fullName: ["фио", "имя", "фамилия", "full name", "actor name"],
+  fullName: ["фио", "имя", "фамилия", "fullname", "full name", "actor name"],
   gender: ["пол", "gender", "sex"],
-  age: ["возраст", "age", "дата рождения", "лет"],
-  height: ["рост", "height", "рост (см)"],
+  age: ["возраст", "age", "лет"],
+  weight: ["вес", "weight", "weightkg", "вес (кг)"],
+  dateOfBirth: ["dateofbirth", "дата рождения"],
+  height: ["heightcm", "рост", "height", "рост (см)"],
   location: ["город", "локация", "город проживания", "city", "location"],
   primaryPhotoUrl: ["фото", "главное фото", "photo", "headshot", "ссылка на фото"],
-  videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel"],
+  videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel", "showreelurl"],
   contacts: ["телефон", "контакты", "telegram", "связь", "phone"],
   dayRate: ["ставка", "гонорар", "ставка за смену", "day rate", "rate"],
-  shoeSize: ["размер обуви", "обувь", "shoe size"],
-  clothingSize: ["размер одежды", "одежда", "clothing size"],
+  shoeSize: ["размер обуви", "обувь", "shoe size", "wardrobe.shoesize"],
+  clothingSize: ["размер одежды", "одежда", "clothing size", "wardrobe.jacketsize"],
 } as const;
 
 export type MappableField = keyof typeof fieldAliases;
@@ -87,7 +89,11 @@ export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap
     const extras = Object.fromEntries(Object.entries(row).filter(([key, value]) => !known.has(key) && asText(value)).map(([key, value]) => [key, asText(value)]));
     const rate = mapping.dayRate ? asNumber(row[mapping.dayRate], 0) : 0;
     const shoe = asText(mapping.shoeSize ? row[mapping.shoeSize] : ""); const cloth = asText(mapping.clothingSize ? row[mapping.clothingSize] : "");
+    const weight = mapping.weight ? Number(asText(row[mapping.weight]).replace(",", ".")) : NaN;
+    const dob = mapping.dateOfBirth ? new Date(asText(row[mapping.dateOfBirth])) : null;
+    const today = new Date();
+    const birthAge = dob && Number.isFinite(dob.getTime()) ? today.getFullYear() - dob.getFullYear() - (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate()) ? 1 : 0) : 18;
     const city = asText(mapping.location ? row[mapping.location] : "");
-    return { wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false }, financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" }, logistics: { cityOfOrigin: city, readyForExpeditions: false, unavailabilityDates: [] }, id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", 18), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
+    return { ...(Number.isFinite(weight) && weight > 0 ? {weight} : {}), wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false }, financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" }, logistics: { cityOfOrigin: city, readyForExpeditions: false, unavailabilityDates: [] }, id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", birthAge), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
   });
 }

@@ -11,3 +11,6 @@
 - The casting dashboard is a client-first application: actor data, workflow edits, and PDF settings persist in Zustand/localStorage because no shared backend is required.
 - Keep spreadsheet parsing, media normalization, and PDF export in dedicated feature modules so UI components remain focused and testable.
 - AI actor matching runs only in a server function (src/lib/ai-match.functions.ts) — keeps the gateway key server-side; all other data stays client-side.
+- Intake translations, validation, signature input and export stay in dedicated feature modules; the Sheets server function validates the same form and derives fixed columns to prevent arbitrary spreadsheet writes.
+- Shared site metadata is derived from one client-safe module and emitted on leaf routes to keep social previews and descriptions consistent.
+- Unknown actor weights remain unset; unrestricted filters include them and restricted weight ranges exclude them to avoid inventing measurements.
