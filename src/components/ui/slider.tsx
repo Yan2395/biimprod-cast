@@ -9,8 +9,8 @@ const Slider = React.forwardRef<
 >(({ className, value, defaultValue, ...props }, ref) => (
   <SliderPrimitive.Root
     ref={ref}
-    value={value}
-    defaultValue={defaultValue}
+    {...(value ? { value } : {})}
+    {...(defaultValue ? { defaultValue } : {})}
     className={cn("relative flex w-full touch-none select-none items-center", className)}
     {...props}
   >

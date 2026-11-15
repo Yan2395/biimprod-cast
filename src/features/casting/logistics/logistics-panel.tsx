@@ -25,6 +25,7 @@ export function LogisticsPanel({ actor, paper = false }: { actor: ActorProfile; 
   return (
     <div className="space-y-4">
       <section><h4 className={heading}>Гардероб</h4><div className="mt-2 grid grid-cols-2 gap-2">
+        <label><span className={label}>Вес, кг</span><input type="number" min={1} max={250} className={field} value={actor.weight ?? ""} onChange={e=>{const weight=Number(e.target.value);if(weight>0&&weight<=250)updateActor(actor.id,{weight});}} /></label>
         {text("shoeSize", "Размер обуви")}{text("clothingSize", "Размер одежды")}{text("headSize", "Размер головы")}{text("bustWaistHips", "Объёмы (ОГ-ОТ-ОБ)")}
         <div className="col-span-2">{text("tattoosOrScars", "Тату / шрамы")}</div>
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={w.hairModificationAllowed} onChange={(e) => setW({ hairModificationAllowed: e.target.checked })} />Можно менять причёску / цвет волос</label>

@@ -14,3 +14,4 @@
 - Intake translations, validation, signature input and export stay in dedicated feature modules; the Sheets server function validates the same form and derives fixed columns to prevent arbitrary spreadsheet writes.
 - Shared site metadata is derived from one client-safe module and emitted on leaf routes to keep social previews and descriptions consistent.
 - Unknown actor weights remain unset; unrestricted filters include them and restricted weight ranges exclude them to avoid inventing measurements.
+- The dashboard budget summary and producer calculator use the same persisted plans and cost function so totals stay consistent.

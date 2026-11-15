@@ -3,7 +3,11 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { ReactNode } from "react";
 import { routeTree } from "@/routeTree.gen";
+
+// The production shell owns <html>; component tests mount inside a div instead.
+Object.defineProperty(routeTree.options, "shellComponent", { value: ({ children }: { children: ReactNode }) => <>{children}</>, configurable: true });
 
 function renderAt(path: string) {
   const queryClient = new QueryClient();

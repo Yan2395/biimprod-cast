@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Calculator } from "lucide-react";
 import { useCastingStore } from "../store";
 import { formatKzt } from "../matching";
@@ -30,7 +32,7 @@ const useCalc = create<CalcState>()(persist((set) => ({
 }), { name: "casting-producer-calc-v1", merge: (persisted, current) => { const p = persisted as Partial<CalcState>; return { ...current, ...p, settings: { ...defaults, ...p.settings, taxRates: { ...defaults.taxRates, ...p.settings?.taxRates } } }; } }));
 
 /** Cost of one actor in KZT: fee (gross), taxes in budget, logistics. */
-function actorCost(a: ActorProfile, plan: ActorPlan, s: CalcSettings) {
+export function actorCost(a: ActorProfile, plan: ActorPlan, s: CalcSettings) {
   const rate = a.financials?.dayRate ?? 0; const ot = a.financials?.overtimeHourlyRate ?? 0; const tax = a.financials?.taxStatus ?? "self_employed";
   const fee = rate * plan.shifts + rate * s.nightCoef * plan.nightShifts + rate * s.prepRatio * plan.prepDays + ot * plan.overtimeHours;
   const r = s.taxRates[tax] / 100;
@@ -49,6 +51,13 @@ const Num = ({ label, value, onChange, step = 1 }: { label: string; value: numbe
   <label className="min-w-0"><span className="field-label">{label}</span><input type="number" min={0} step={step} className="field" value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} /></label>
 );
 
+export function ProducerBudgetSummary() {
+  const actors=useCastingStore(s=>s.actors); const {settings:s,plans}=useCalc();
+  const list=actors.filter(a=>a.status==="shortlist"||a.status==="audition");
+  const subtotal=list.reduce((sum,a)=>sum+actorCost(a,{...defaultPlan,...plans[a.id]},s).total+s.wardrobe,0)+s.buyout;
+  return <section className="balance-card mb-5 p-5"><h2 className="text-sm">Бюджет актёрского департамента</h2><p className="mt-2 text-2xl font-bold">{formatKzt(subtotal*(1+s.contingencyPct/100))}</p><p className="mt-2 text-xs opacity-80">Шорт-лист и пробы · {list.length} актёров</p></section>;
+}
+
 export function ProducerCalculator() {
   const actors = useCastingStore((s) => s.actors);
   const { settings: s, plans, setSettings, setPlan } = useCalc();
@@ -64,7 +73,7 @@ export function ProducerCalculator() {
   return (
     <div className="space-y-5 p-5">
       <div className="balance-card p-5"><span className="text-xs opacity-80">Итого актёрский департамент</span><p className="mt-1 font-display text-3xl font-bold">{formatKzt(grand)}</p><p className="mt-2 text-xs opacity-80">Актёров: {rows.length} · смен: {totalShifts}</p></div>
-      <div className="pill-tabs"><button className={`pill-tab ${tab === "lp" ? "pill-tab-active" : ""}`} onClick={() => setTab("lp")}>Линейный продюсер</button><button className={`pill-tab ${tab === "ep" ? "pill-tab-active" : ""}`} onClick={() => setTab("ep")}>Исполнительный продюсер</button></div>
+      <div className="pill-tabs"><Button variant="ghost" className={`pill-tab ${tab === "lp" ? "pill-tab-active" : ""}`} onClick={() => setTab("lp")}>ЛП · Смета</Button><Button variant="ghost" className={`pill-tab ${tab === "ep" ? "pill-tab-active" : ""}`} onClick={() => setTab("ep")}>ИП · Сводный бюджет</Button></div>
       {tab === "lp" ? <>
         <p className="text-xs text-muted-foreground">В расчёт попадают актёры в шорт-листе и на пробах. Ставки берутся из вкладки «Логистика и финансы» в карточке актёра. Все суммы — в тенге (₸).</p>
         {!rows.length && <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Добавьте актёров в шорт-лист, чтобы рассчитать смету.</p>}
@@ -105,11 +114,11 @@ export function ProducerCalculator() {
         <section className="bank-card p-3"><h3 className="mb-2 font-display text-sm">Налоги Казахстана (ставки можно изменить)</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           <Num label="ИП упрощёнка, %" value={s.taxRates.individual_entrepreneur} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, individual_entrepreneur: n } })} />
           <Num label="Самозанятый, %" value={s.taxRates.self_employed} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, self_employed: n } })} />
-          <Num label="ГПХ удержания, %" value={s.taxRates.gph} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, gph: n } })} />
+          <Num label="ГПХ удержания, %" value={s.taxRates.gph} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, gph: Math.min(99,n) } })} />
           <Num label="ГПХ соцотчисления, %" value={s.gphEmployerPct} onChange={(n) => setSettings({ gphEmployerPct: n })} />
           <Num label="НДС ТОО, %" value={s.taxRates.llc} onChange={(n) => setSettings({ taxRates: { ...s.taxRates, llc: n } })} />
         </div>
-          <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={s.gphNet} onChange={(e) => setSettings({ gphNet: e.target.checked })} />Ставки ГПХ указаны «на руки» — добавить удержания сверху</label>
+          <label className="mt-3 flex items-center gap-2 text-sm"><Switch checked={s.gphNet} onCheckedChange={(gphNet) => setSettings({ gphNet })} />Ставки ГПХ указаны «на руки» — добавить удержания сверху</label>
           <p className="mt-2 text-xs text-muted-foreground">ИП и самозанятые платят налог сами — он уже внутри ставки. Для ТОО НДС добавляется сверху. Ставки ориентировочные — сверьте с бухгалтером.</p></section>
       </>}
     </div>

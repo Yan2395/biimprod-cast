@@ -12,6 +12,7 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
   const reduce = useReducedMotion();
   const updateActor = useCastingStore((s) => s.updateActor);
   const setStatus = useCastingStore((s) => s.setStatus);
+  const pitching = useCastingStore((s) => s.pitchingMode);
   const [open, setOpen] = useState(Boolean(reduce));
   const [page, setPage] = useState(0);
   const [qr, setQr] = useState("");
@@ -60,13 +61,13 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
                   <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-label={`Оценка ${n}`} onClick={() => updateActor(actor.id, { rating: n })}><Star className={`size-5 ${n <= Math.round(actor.rating) ? "fill-rating text-rating" : "text-paper-ink/30"}`} /></button>)}</div>
                   {actor.experienceText && <p className="text-sm leading-relaxed">{actor.experienceText}</p>}
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-1 font-typewriter text-xs">{Object.entries(actor.customFields).slice(0, 6).map(([k, v]) => <div key={k} className="contents"><dt className="opacity-60">{k}</dt><dd>{v}</dd></div>)}</dl>
-                  <label className="block"><span className="font-typewriter text-xs opacity-60">Заметки режиссёра</span><textarea value={actor.directorNotes} maxLength={2000} onChange={(e) => updateActor(actor.id, { directorNotes: e.target.value })} rows={4} className="mt-1 w-full resize-none border-0 bg-[repeating-linear-gradient(transparent_0_23px,color-mix(in_oklab,var(--paper-ink)_18%,transparent)_23px_24px)] font-typewriter text-sm leading-6 text-paper-ink outline-none" placeholder="Пишите здесь…" /></label>
+                  {!pitching && <label className="block"><span className="font-typewriter text-xs opacity-60">Заметки режиссёра</span><textarea value={actor.directorNotes} maxLength={2000} onChange={(e) => updateActor(actor.id, { directorNotes: e.target.value })} rows={4} className="mt-1 w-full resize-none border-0 bg-transparent font-typewriter text-sm leading-6 text-paper-ink outline-none" placeholder="Пишите здесь…" /></label>}
                   <details className="rounded border border-paper-ink/30 p-2"><summary className="cursor-pointer font-typewriter text-xs uppercase">Логистика и финансы</summary><div className="mt-2"><LogisticsPanel actor={actor} paper /></div></details>
-                  <div className="flex flex-wrap gap-2">
+                  {!pitching && <div className="flex flex-wrap gap-2">
                     {phone && <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1 rounded border border-paper-ink/40 px-2 py-1 text-xs"><Phone className="size-3" />Позвонить</a>}
                     {tg && <a href={`https://t.me/${encodeURIComponent(tg.replace(/^@/, ""))}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded border border-paper-ink/40 px-2 py-1 text-xs"><Send className="size-3" />Telegram</a>}
                     {wa && <a href={`https://wa.me/${wa.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 rounded border border-paper-ink/40 px-2 py-1 text-xs"><MessageCircle className="size-3" />WhatsApp</a>}
-                  </div>
+                  </div>}
                   <select value={actor.status} onChange={(e) => setStatus(actor.id, e.target.value as ActorProfile["status"])} className="rounded border border-paper-ink/40 bg-transparent px-2 py-1 text-xs" aria-label="Статус">{(Object.keys(STATUS_LABELS) as ActorProfile["status"][]).map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}</select>
                   <AnimatePresence mode="wait">
                     {open && actor.status !== "new" && <motion.span key={actor.status} initial={reduce ? false : { scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 0.85 }} className="rubber-stamp absolute bottom-6 right-6 px-3 py-1 font-typewriter text-sm">{STAMP[actor.status]}</motion.span>}

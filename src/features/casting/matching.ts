@@ -19,4 +19,4 @@ export function scoreActorForRole(actor: ActorProfile, role: CastingRole): numbe
   return Math.round(gender * (age * 50 + height * 35 + rating * 15));
 }
 
-export const formatKzt = (n: number) => new Intl.NumberFormat("ru-RU", { style: "currency", currency: "KZT", maximumFractionDigits: 0 }).format(Math.round(n));
+export const formatKzt = (n: number) => `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(Math.round(n))} ₸`;
