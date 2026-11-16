@@ -15,3 +15,4 @@
 - Shared site metadata is derived from one client-safe module and emitted on leaf routes to keep social previews and descriptions consistent.
 - Unknown actor weights remain unset; unrestricted filters include them and restricted weight ranges exclude them to avoid inventing measurements.
 - The dashboard budget summary and producer calculator use the same persisted plans and cost function so totals stay consistent.
+- Producer numeric fields keep an editable text draft separate from validated numeric values so clearing and decimal entry never force a leading zero into the input.

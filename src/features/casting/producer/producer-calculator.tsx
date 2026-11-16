@@ -7,6 +7,7 @@ import { Calculator } from "lucide-react";
 import { useCastingStore } from "../store";
 import { formatKzt } from "../matching";
 import { TAX_LABELS, type ActorProfile, type TaxStatus } from "../types";
+import { ProducerNumberField as Num } from "./number-field";
 
 /** Per-actor shooting plan. */
 interface ActorPlan { shifts: number; nightShifts: number; overtimeHours: number; prepDays: number; expeditionDays: number }
@@ -47,10 +48,6 @@ export function actorCost(a: ActorProfile, plan: ActorPlan, s: CalcSettings) {
   return { fee, gross, taxes, logistics, catering, agency, total: (tax === "gph" ? gross - (s.gphNet ? gross - fee : 0) : fee) + taxes + logistics + catering + agency };
 }
 
-const Num = ({ label, value, onChange, step = 1 }: { label: string; value: number; onChange: (n: number) => void; step?: number }) => (
-  <label className="min-w-0"><span className="field-label">{label}</span><input type="number" min={0} step={step} className="field" value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} /></label>
-);
-
 export function ProducerBudgetSummary() {
   const actors=useCastingStore(s=>s.actors); const {settings:s,plans}=useCalc();
   const list=actors.filter(a=>a.status==="shortlist"||a.status==="audition");
@@ -90,8 +87,8 @@ export function ProducerCalculator() {
             <div className="mt-2 flex flex-wrap gap-2 text-xs"><span className="chip">Гонорар {formatKzt(c.fee)}</span>{c.taxes > 0 && <span className="chip">Налоги {formatKzt(c.taxes)}</span>}{c.logistics > 0 && <span className="chip">Экспедиция {formatKzt(c.logistics)}</span>}<span className="chip">Питание {formatKzt(c.catering)}</span>{c.agency > 0 && <span className="chip">Агентство {formatKzt(c.agency)}</span>}<span className="chip chip-active">Итого {formatKzt(c.total)}</span></div>
           </div>))}</div>
         <section className="bank-card p-3"><h3 className="mb-2 font-display text-sm">Нормативы площадки</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Num label="Коэф. ночной смены" step={0.1} value={s.nightCoef} onChange={(n) => setSettings({ nightCoef: n })} />
-          <Num label="Доля ставки за репетицию" step={0.1} value={s.prepRatio} onChange={(n) => setSettings({ prepRatio: n })} />
+          <Num label="Коэф. ночной смены" value={s.nightCoef} onChange={(n) => setSettings({ nightCoef: n })} />
+          <Num label="Доля ставки за репетицию" value={s.prepRatio} onChange={(n) => setSettings({ prepRatio: n })} />
           <Num label="Суточные, ₸/день" value={s.perDiem} onChange={(n) => setSettings({ perDiem: n })} />
           <Num label="Проживание, ₸/сутки" value={s.hotel} onChange={(n) => setSettings({ hotel: n })} />
           <Num label="Билеты/трансфер, ₸" value={s.travel} onChange={(n) => setSettings({ travel: n })} />
