@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Wallet } from "lucide-react";
+import { NumericInput } from "@/components/numeric-input";
 import { useCastingStore } from "../store";
 import { formatKzt } from "../matching";
 import { TAX_LABELS, type ActorProfile, type Financials, type Logistics, type TaxStatus, type Wardrobe } from "../types";
@@ -25,14 +26,14 @@ export function LogisticsPanel({ actor, paper = false }: { actor: ActorProfile; 
   return (
     <div className="space-y-4">
       <section><h4 className={heading}>Гардероб</h4><div className="mt-2 grid grid-cols-2 gap-2">
-        <label><span className={label}>Вес, кг</span><input type="number" min={1} max={250} className={field} value={actor.weight ?? ""} onChange={e=>{const weight=Number(e.target.value);if(weight>0&&weight<=250)updateActor(actor.id,{weight});}} /></label>
+        <label><span className={label}>Вес, кг</span><NumericInput max={250} className={field} value={actor.weight} onChange={weight=>{if(weight>0)updateActor(actor.id,{weight});}} /></label>
         {text("shoeSize", "Размер обуви")}{text("clothingSize", "Размер одежды")}{text("headSize", "Размер головы")}{text("bustWaistHips", "Объёмы (ОГ-ОТ-ОБ)")}
         <div className="col-span-2">{text("tattoosOrScars", "Тату / шрамы")}</div>
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={w.hairModificationAllowed} onChange={(e) => setW({ hairModificationAllowed: e.target.checked })} />Можно менять причёску / цвет волос</label>
       </div></section>
       {!pitching && <section><h4 className={heading}>Финансы</h4><div className="mt-2 grid grid-cols-2 gap-2">
-        <label><span className={label}>Ставка за смену 12 ч, ₸</span><input type="number" min={0} className={field} value={f.dayRate || ""} onChange={(e) => setF({ dayRate: Math.max(0, Number(e.target.value) || 0) })} /></label>
-        <label><span className={label}>Переработка, ₸/час</span><input type="number" min={0} className={field} value={f.overtimeHourlyRate || ""} onChange={(e) => setF({ overtimeHourlyRate: Math.max(0, Number(e.target.value) || 0) })} /></label>
+        <label><span className={label}>Ставка за смену 12 ч, ₸</span><NumericInput className={field} value={f.dayRate || undefined} onChange={(dayRate) => setF({ dayRate })} /></label>
+        <label><span className={label}>Переработка, ₸/час</span><NumericInput className={field} value={f.overtimeHourlyRate || undefined} onChange={(overtimeHourlyRate) => setF({ overtimeHourlyRate })} /></label>
         <label><span className={label}>Налоговый статус</span><select className={field} value={f.taxStatus} onChange={(e) => setF({ taxStatus: e.target.value as TaxStatus })}>{(Object.keys(TAX_LABELS) as TaxStatus[]).map((t) => <option key={t} value={t}>{TAX_LABELS[t]}</option>)}</select></label>
         <label><span className={label}>Права выкупа</span><input className={field} maxLength={200} placeholder="Казахстан / Интернет / 1 год" value={f.buyoutRights} onChange={(e) => setF({ buyoutRights: e.target.value })} /></label>
       </div></section>}
@@ -56,8 +57,8 @@ export function BudgetWidget() {
   return (
     <section className="mb-5 rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center gap-3"><Wallet className="size-4 text-rating" /><h2 className="font-display text-sm font-medium">Бюджет шорт-листа</h2>
-        <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">Смен<input type="number" min={0} className="field h-8 w-20" value={shifts} onChange={(e) => setShifts(Number(e.target.value) || 0)} /></label>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">Часов переработки на актёра<input type="number" min={0} className="field h-8 w-20" value={ot} onChange={(e) => setOt(Number(e.target.value) || 0)} /></label>
+        <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">Смен<NumericInput className="field h-8 w-20" value={shifts} onChange={setShifts} /></label>
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">Часов переработки на актёра<NumericInput className="field h-8 w-20" value={ot} onChange={setOt} /></label>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-xs">{rows.map(({ a, cost }) => <span key={a.id} className="chip">{a.fullName}: {a.financials?.dayRate ? formatKzt(cost) : "ставка не указана"}</span>)}{!rows.length && <span className="text-muted-foreground">Шорт-лист пуст.</span>}</div>
       <p className="mt-3 font-display text-xl text-rating">{formatKzt(total)}</p>

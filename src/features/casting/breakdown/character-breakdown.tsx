@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from "react";
 import { Check, Plus, Trash2, UserPlus } from "lucide-react";
+import { NumericInput } from "@/components/numeric-input";
 import { useCastingStore } from "../store";
 import { scoreActorForRole } from "../matching";
 import type { CastingRole } from "../pipeline";
@@ -16,7 +17,6 @@ function RoleCard({ role, onOpenActor }: { role: CastingRole; onOpenActor: (a: A
   const firstStage = stages[0]?.id ?? "applied";
   const ranked = actors.map((a) => ({ a, score: scoreActorForRole(a, role) })).sort((x, y) => y.score - x.score);
   const age = role.targetAgeRange ?? [18, 60]; const height = role.targetHeightRange ?? [150, 200];
-  const num = (v: string, fb: number) => Math.max(0, Math.min(250, Number(v) || fb));
   const onDrop = (e: DragEvent) => { e.preventDefault(); setOver(false); const id = e.dataTransfer.getData("text/actor-id"); if (id) assign(role.id, id, firstStage); };
 
   return (
@@ -28,8 +28,8 @@ function RoleCard({ role, onOpenActor }: { role: CastingRole; onOpenActor: (a: A
       <textarea className="field mt-2 min-h-16 resize-y text-xs" maxLength={1000} value={role.description} placeholder="Описание персонажа" onChange={(e) => updateRole(role.id, { description: e.target.value })} />
       <div className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3 [&_label]:min-w-0 [&_input]:min-w-0">
         <label><span className="field-label">Пол</span><select className="field" value={role.targetGender ?? "any"} onChange={(e) => updateRole(role.id, { targetGender: e.target.value as "male" | "female" | "any" })}><option value="any">Любой</option><option value="male">Мужской</option><option value="female">Женский</option></select></label>
-        <label><span className="field-label">Возраст</span><span className="flex gap-1"><input type="number" className="field px-2" value={age[0]} onChange={(e) => updateRole(role.id, { targetAgeRange: [num(e.target.value, 18), age[1]] })} /><input type="number" className="field px-2" value={age[1]} onChange={(e) => updateRole(role.id, { targetAgeRange: [age[0], num(e.target.value, 60)] })} /></span></label>
-        <label><span className="field-label">Рост, см</span><span className="flex gap-1"><input type="number" className="field px-2" value={height[0]} onChange={(e) => updateRole(role.id, { targetHeightRange: [num(e.target.value, 150), height[1]] })} /><input type="number" className="field px-2" value={height[1]} onChange={(e) => updateRole(role.id, { targetHeightRange: [height[0], num(e.target.value, 200)] })} /></span></label>
+        <div><span className="field-label">Возраст</span><span className="flex gap-1"><NumericInput aria-label="Возраст от" max={250} className="field px-2" value={age[0]} onChange={(n) => updateRole(role.id, { targetAgeRange: [n, age[1]] })} /><NumericInput aria-label="Возраст до" max={250} className="field px-2" value={age[1]} onChange={(n) => updateRole(role.id, { targetAgeRange: [age[0], n] })} /></span></div>
+        <div><span className="field-label">Рост, см</span><span className="flex gap-1"><NumericInput aria-label="Рост от, см" max={250} className="field px-2" value={height[0]} onChange={(n) => updateRole(role.id, { targetHeightRange: [n, height[1]] })} /><NumericInput aria-label="Рост до, см" max={250} className="field px-2" value={height[1]} onChange={(n) => updateRole(role.id, { targetHeightRange: [height[0], n] })} /></span></div>
       </div>
       <h4 className="mt-4 text-xs text-muted-foreground">Назначены ({Object.keys(assigned).length}) — перетащите актёра сюда</h4>
       <div className="mt-2 flex min-h-12 flex-wrap gap-2 rounded-lg border border-dashed border-border p-2">
