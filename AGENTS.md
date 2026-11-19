@@ -8,11 +8,12 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
-- The casting dashboard is a client-first application: actor data, workflow edits, and PDF settings persist in Zustand/localStorage because no shared backend is required.
+- Actor profiles, workflow edits and PDF settings remain client-first; producer budgets persist as private account-owned Cloud snapshots with the participant IDs, names and financial inputs needed to restore the calculation independently of a local actor import.
 - Keep spreadsheet parsing, media normalization, and PDF export in dedicated feature modules so UI components remain focused and testable.
-- AI actor matching runs only in a server function (src/lib/ai-match.functions.ts) — keeps the gateway key server-side; all other data stays client-side.
+- AI actor matching runs only in a server function (src/lib/ai-match.functions.ts) to keep the gateway key server-side; authenticated budget server functions use the caller-scoped client and never an admin client.
 - Intake translations, validation, signature input and export stay in dedicated feature modules; the Sheets server function validates the same form and derives fixed columns to prevent arbitrary spreadsheet writes.
 - Shared site metadata is derived from one client-safe module and emitted on leaf routes to keep social previews and descriptions consistent.
 - Unknown actor weights remain unset; unrestricted filters include them and restricted weight ranges exclude them to avoid inventing measurements.
 - Producer formulas and input normalization live in a browser-safe calculation module, with a dedicated persisted plan store; both summary and calculator use the same budget aggregate to reconcile gross fees, withholding, employer taxes and totals.
 - Numeric fields backed by numbers use the shared NumericInput text draft and validator so clearing and decimal entry never force a leading zero; string-backed intake drafts retain their existing validation.
+- Budget synchronization loads before enabling edits, serializes debounced writes with revision checks, retains failed local drafts per owner and clears private calculator state on sign-out to avoid data loss and cross-account leakage.
