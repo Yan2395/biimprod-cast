@@ -13,7 +13,11 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
   const [expanded, setExpanded] = useState(false);
   const setPlan = useCalc(s => s.setPlan); const updateActor = useCastingStore(s => s.updateActor);
   const finance: Financials = { dayRate: 0, overtimeHourlyRate: 0, taxStatus: "self_employed", buyoutRights: "", ...a.financials };
-  const setFinance = (patch: Partial<Financials>) => updateActor(a.id, { financials: { ...finance, ...patch } });
+  const setFinance = (patch: Partial<Financials>) => {
+    const restored = useCalc.getState().budgetActors;
+    if (restored) useCalc.setState({ budgetActors: restored.map(actor => actor.id === a.id ? { ...actor, financials: { ...finance, ...patch } } : actor) });
+    if (useCastingStore.getState().actors.some(actor => actor.id === a.id)) updateActor(a.id, { financials: { ...finance, ...patch } });
+  };
   const warnings = [
     finance.dayRate === 0 ? "Ставка за смену не указана или равна нулю" : "",
     plan.overtimeHours > 0 && finance.overtimeHourlyRate === 0 ? "Не указана ставка переработки" : "",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, Calculator, Check, Users } from "lucide-react";
+import { AlertTriangle, Calculator, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useCastingStore } from "../store";
@@ -8,12 +8,15 @@ import { ProducerNumberField as Num } from "./number-field";
 import { useCalc } from "./calculator-store";
 import { calculateBudget } from "./calculations";
 import { ActorBudgetRow } from "./actor-budget-row";
+import { BudgetSaveStatus } from "./budget-save-status";
+import { useBudgetCloud } from "./budget-context";
 export { actorCost } from "./calculations";
 
 export function ProducerBudgetSummary() {
   const actors = useCastingStore(s => s.actors);
   const settings = useCalc(s => s.settings); const plans = useCalc(s => s.plans);
-  const budget = calculateBudget(actors, plans, settings);
+  const restoredActors = useCalc(c => c.budgetActors);
+  const budget = calculateBudget(restoredActors ?? actors, plans, settings);
   const missing = budget.rows.filter(row => !row.a.financials?.dayRate).length;
   return <section className="balance-card mb-5 p-5"><h2 className="text-sm">Бюджет актёрского департамента</h2><p className="mt-2 break-words text-2xl font-bold tabular-nums">{formatKzt(budget.grand)}</p><p className="mt-2 text-xs opacity-80">Шорт-лист и пробы · {budget.rows.length} актёров{missing > 0 && ` · без ставки: ${missing}`}</p></section>;
 }
@@ -23,7 +26,10 @@ export function ProducerCalculator() {
   const { settings: s, plans, setSettings } = useCalc();
   const [tab, setTab] = useState<"lp" | "ep">("lp");
   const [search, setSearch] = useState("");
-  const budget = calculateBudget(actors, plans, s);
+  const restoredActors = useCalc(c => c.budgetActors); const restoredSource = useCalc(c => c.budgetSource);
+  const cloud = useBudgetCloud();
+  const locked = cloud.status === "loading" || cloud.status === "error" || cloud.status === "conflict";
+  const budget = calculateBudget(restoredActors ?? actors, plans, s);
   const rows = budget.rows.filter(row => row.a.fullName.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
   const missing = budget.rows.filter(row => !row.a.financials?.dayRate).length;
   const balance = s.productionBudget - budget.grand;
@@ -33,15 +39,15 @@ export function ProducerCalculator() {
   ];
   return <div className="space-y-6 p-4 sm:p-5">
     <section className="border-b border-border pb-5">
-      <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">Актёрский департамент · с резервом {s.contingencyPct}%</p><p aria-label="Итого смета" className="mt-2 break-words text-3xl font-bold tabular-nums">{formatKzt(budget.grand)}</p></div><span className="flex items-center gap-1 text-xs text-success"><Check className="size-3.5" />Сохранено на устройстве</span></div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">Актёрский департамент · с резервом {s.contingencyPct}%</p><p aria-label="Итого смета" className="mt-2 break-words text-3xl font-bold tabular-nums">{formatKzt(budget.grand)}</p></div><BudgetSaveStatus /></div>
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"><span>{budget.rows.length} актёров</span><span>{budget.totalShifts} смен</span><span>Средняя смена: {formatKzt(budget.totalShifts ? budget.grand / budget.totalShifts : 0)}</span></div>
       {s.productionBudget > 0 && <p className={`mt-3 text-sm ${balance < 0 ? "text-destructive" : "text-success"}`}>{balance < 0 ? "Превышение бюджета проекта" : "Остаток бюджета проекта"}: {formatKzt(Math.abs(balance))} · доля актёров {((budget.grand / s.productionBudget) * 100).toFixed(1)}%</p>}
     </section>
     <div role="tablist" aria-label="Режим калькулятора" className="pill-tabs"><Button role="tab" aria-selected={tab === "lp"} aria-controls="producer-panel" variant="ghost" className={`pill-tab whitespace-normal ${tab === "lp" ? "pill-tab-active" : ""}`} onClick={() => setTab("lp")}>Линейный · Смета</Button><Button role="tab" aria-selected={tab === "ep"} aria-controls="producer-panel" variant="ghost" className={`pill-tab whitespace-normal ${tab === "ep" ? "pill-tab-active" : ""}`} onClick={() => setTab("ep")}>Исполнительный · Бюджет</Button></div>
     {missing > 0 && <div role="status" className="flex items-start gap-2 border-l-2 border-warning bg-warning/10 p-3 text-sm"><AlertTriangle className="size-4 shrink-0 text-warning" /><span>Без ставки: {missing}. Итог предварительный.</span></div>}
-    <div id="producer-panel" role="tabpanel" aria-label={tab === "lp" ? "Смета актёров" : "Сводный бюджет"} className="space-y-6">
+    <fieldset disabled={locked} id="producer-panel" role="tabpanel" aria-label={tab === "lp" ? "Смета актёров" : "Сводный бюджет"} className="min-w-0 space-y-6 disabled:opacity-60">
       {tab === "lp" ? <>
-        <div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-semibold">Актёры в расчёте</h3><p className="mt-1 break-words text-xs text-muted-foreground">{sourceName} · шорт-лист и пробы</p></div>{budget.rows.length > 3 && <input aria-label="Поиск актёра в смете" className="field w-full rounded-lg sm:w-64" placeholder="Имя актёра" value={search} onChange={e => setSearch(e.target.value)} />}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-semibold">Актёры в расчёте</h3><p className="mt-1 break-words text-xs text-muted-foreground">{restoredSource ?? sourceName} · шорт-лист и пробы</p></div>{budget.rows.length > 3 && <input aria-label="Поиск актёра в смете" className="field w-full rounded-lg sm:w-64" placeholder="Имя актёра" value={search} onChange={e => setSearch(e.target.value)} />}</div>
         {!budget.rows.length ? <div className="py-8 text-center"><Users className="mx-auto size-6 text-muted-foreground" /><h3 className="mt-3 text-sm font-medium">В расчёте пока нет актёров</h3><p className="mt-2 text-xs text-muted-foreground">Шорт-лист и пробы пусты.</p></div> : <div className="space-y-3">{rows.map(row => <ActorBudgetRow key={row.a.id} row={row} />)}{!rows.length && <p className="text-sm text-muted-foreground">Актёр не найден.</p>}</div>}
         <details className="border-t border-border pt-4"><summary className="cursor-pointer text-sm font-semibold">Нормативы площадки и поездок</summary><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Num label="Коэф. ночной смены" value={s.nightCoef} onChange={nightCoef => setSettings({ nightCoef })} />
@@ -68,7 +74,7 @@ export function ProducerCalculator() {
           <Num label="НДС ТОО, %" value={s.taxRates.llc} onChange={n => setSettings({ taxRates: { ...s.taxRates, llc: n } })} />
         </div><label className="mt-4 flex items-start gap-3 text-sm"><Switch checked={s.gphNet} onCheckedChange={gphNet => setSettings({ gphNet })} /><span>Ставки ГПХ «на руки»</span></label><p className="mt-3 text-xs leading-relaxed text-muted-foreground">ИП и самозанятые: налог внутри гонорара. ТОО: НДС сверху. ГПХ: удержания входят в начисленный гонорар, соцотчисления добавляются сверху. Агентская комиссия — от договорной ставки. Ставки и применимость НДС сверьте с бухгалтером.</p></details>
       </>}
-    </div>
+    </fieldset>
   </div>;
 }
 export const CalculatorIcon = Calculator;
