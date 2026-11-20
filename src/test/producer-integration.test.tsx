@@ -4,6 +4,7 @@ import { ProducerCalculator, ProducerBudgetSummary } from "@/features/casting/pr
 import { calculateBudget, defaults } from "@/features/casting/producer/calculations";
 import { useCalc } from "@/features/casting/producer/calculator-store";
 import { useCastingStore } from "@/features/casting/store";
+import { BudgetCloudContext } from "@/features/casting/producer/budget-context";
 
 const initial = useCastingStore.getState();
 afterEach(() => { cleanup(); useCastingStore.setState(initial); useCalc.setState({ settings: defaults, plans: {} }); localStorage.clear(); });
@@ -12,7 +13,7 @@ describe("Producer link to actor database", () => {
     const actor = initial.actors[0]; if (!actor) throw new Error("Fixture missing");
     useCastingStore.setState({ actors: [{ ...actor, status: "shortlist" }] });
     useCalc.setState({ settings: defaults, plans: {} });
-    render(<><ProducerBudgetSummary /><ProducerCalculator /></>);
+    render(<BudgetCloudContext.Provider value={{ userId: "test", status: "saved", message: "", retry: () => {}, signOut: async () => {} }}><ProducerBudgetSummary /><ProducerCalculator /></BudgetCloudContext.Provider>);
     const row = screen.getByRole("article", { name: `Смета: ${actor.fullName}` });
     fireEvent.change(within(row).getByLabelText("Ставка за смену, ₸"), { target: { value: "12500,75" } });
     fireEvent.change(within(row).getByLabelText("Дневные смены (12 ч)"), { target: { value: "12" } });

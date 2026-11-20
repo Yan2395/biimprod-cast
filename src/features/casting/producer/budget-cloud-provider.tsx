@@ -81,7 +81,7 @@ export function BudgetCloudProvider({ children }: { children: ReactNode }) {
           const changed = next.actors.find(n => n.id === a.id);
           const before = previous.actors.find(n => n.id === a.id);
           return changed && before && (changed.status !== before.status || changed.financials !== before.financials || changed.logistics !== before.logistics)
-            ? { ...a, status: changed.status, financials: changed.financials, logistics: changed.logistics } : a;
+            ? { ...a, status: changed.status, ...(changed.financials ? { financials: changed.financials } : {}), ...(changed.logistics ? { logistics: changed.logistics } : {}) } : a;
         });
         useCalc.setState({ budgetActors: updated });
       } else useCalc.setState({ budgetActors: null, budgetSource: null });
