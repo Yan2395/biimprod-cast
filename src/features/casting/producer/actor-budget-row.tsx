@@ -19,7 +19,7 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
     if (useCastingStore.getState().actors.some(actor => actor.id === a.id)) updateActor(a.id, { financials: { ...finance, ...patch } });
   };
   const warnings = [
-    finance.dayRate === 0 ? "Ставка за смену не указана или равна нулю" : "",
+    (plan.costMode === "profile" ? finance.dayRate : plan.costMode === "rate" ? plan.manualRate : plan.manualFee) === 0 ? "Ставка за смену не указана или равна нулю" : "",
     plan.overtimeHours > 0 && finance.overtimeHourlyRate === 0 ? "Не указана ставка переработки" : "",
     plan.expeditionDays > 0 && !a.logistics?.readyForExpeditions ? "Готовность к экспедиции не подтверждена" : "",
   ].filter(Boolean);
@@ -29,7 +29,15 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
       <div className="text-right"><p className="text-xs text-muted-foreground">Гонорар и расходы</p><strong className="block break-words text-base tabular-nums">{formatKzt(c.total)}</strong></div>
     </div>
     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <Num label="Ставка за смену, ₸" value={finance.dayRate} onChange={dayRate => setFinance({ dayRate })} />
+      <div className="col-span-2 sm:col-span-3">
+        <div role="radiogroup" aria-label={`Источник стоимости: ${a.fullName}`} className="pill-tabs text-xs">
+          {([["profile", "Из анкеты"], ["rate", "Своя ставка"], ["fixed", "Фикс за проект"]] as const).map(([mode, label]) => <Button key={mode} type="button" role="radio" aria-checked={plan.costMode === mode} variant="ghost" className={`pill-tab whitespace-normal ${plan.costMode === mode ? "pill-tab-active" : ""}`} onClick={() => setPlan(a.id, { costMode: mode, ...(mode === "rate" && !plan.manualRate ? { manualRate: finance.dayRate } : {}) })}>{label}</Button>)}
+        </div>
+        {plan.costMode !== "profile" && <p className="mt-2 text-xs text-muted-foreground">Вручную · в анкете: {formatKzt(finance.dayRate)}/смена <button type="button" className="ml-2 underline" onClick={() => setPlan(a.id, { costMode: "profile" })}>Вернуть из анкеты</button></p>}
+      </div>
+      {plan.costMode === "profile" && <Num label="Ставка за смену, ₸" value={finance.dayRate} onChange={dayRate => setFinance({ dayRate })} />}
+      {plan.costMode === "rate" && <Num label="Своя ставка за смену, ₸" value={plan.manualRate} onChange={manualRate => setPlan(a.id, { manualRate })} />}
+      {plan.costMode === "fixed" && <Num label="Гонорар за проект, ₸" value={plan.manualFee} onChange={manualFee => setPlan(a.id, { manualFee })} />}
       <Num label="Дневные смены (12 ч)" value={plan.shifts} onChange={shifts => setPlan(a.id, { shifts })} />
       <div className="col-span-2 flex items-end sm:col-span-1"><Button variant="ghost" aria-expanded={expanded} className="h-11 w-full justify-between whitespace-normal text-left text-xs" onClick={() => setExpanded(!expanded)}>Ночные, переработка и поездки{expanded ? <ChevronUp /> : <ChevronDown />}</Button></div>
     </div>

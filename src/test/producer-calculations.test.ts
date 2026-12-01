@@ -61,3 +61,12 @@ describe("Producer calculation rules", () => {
     expect(Number.isFinite(actorCost(actor("gph"), plan, { ...normalized, gphNet: true }).total)).toBe(true);
   });
 });
+describe("manual actor cost", () => {
+  const actor = { id: "m", fullName: "M", status: "shortlist", financials: { dayRate: 100000, overtimeHourlyRate: 0, taxStatus: "individual_entrepreneur", buyoutRights: "" } } as unknown as import("../features/casting/types").ActorProfile;
+  const base = { ...defaultPlan, shifts: 10, prepDays: 0 };
+  const noExtras = { ...defaults, catering: 0, agencyPct: 0 };
+  it("profile mode uses the questionnaire rate", () => { expect(actorCost(actor, base, noExtras).fee).toBe(1_000_000); });
+  it("manual rate replaces the questionnaire rate", () => { expect(actorCost(actor, { ...base, costMode: "rate", manualRate: 150000 }, noExtras).fee).toBe(1_500_000); });
+  it("fixed fee ignores shifts", () => { expect(actorCost(actor, { ...base, shifts: 30, costMode: "fixed", manualFee: 2_000_000 }, noExtras).fee).toBe(2_000_000); });
+  it("old plans without a mode default to profile", () => { expect(normalizePlan({ shifts: 5 } as never).costMode).toBe("profile"); });
+});
