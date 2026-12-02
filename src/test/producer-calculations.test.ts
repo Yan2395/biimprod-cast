@@ -68,5 +68,9 @@ describe("manual actor cost", () => {
   it("profile mode uses the questionnaire rate", () => { expect(actorCost(actor, base, noExtras).fee).toBe(1_000_000); });
   it("manual rate replaces the questionnaire rate", () => { expect(actorCost(actor, { ...base, costMode: "rate", manualRate: 150000 }, noExtras).fee).toBe(1_500_000); });
   it("fixed fee ignores shifts", () => { expect(actorCost(actor, { ...base, shifts: 30, costMode: "fixed", manualFee: 2_000_000 }, noExtras).fee).toBe(2_000_000); });
-  it("old plans without a mode default to profile", () => { expect(normalizePlan({ shifts: 5 } as never).costMode).toBe("profile"); });
+  it("old plans without a mode default to profile", () => { expect(normalizePlan({ shifts: 5 }).costMode).toBe("profile"); });
+  it("fixed fee ignores night, preparation and overtime multipliers", () => {
+    const result = actorCost(actor, { ...base, costMode: "fixed", manualFee: 2000000, nightShifts: 5, prepDays: 6, overtimeHours: 20 }, noExtras);
+    expect(result.fee).toBe(2000000);
+  });
 });

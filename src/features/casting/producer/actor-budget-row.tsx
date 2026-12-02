@@ -20,7 +20,7 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
   };
   const warnings = [
     (plan.costMode === "profile" ? finance.dayRate : plan.costMode === "rate" ? plan.manualRate : plan.manualFee) === 0 ? "Ставка за смену не указана или равна нулю" : "",
-    plan.overtimeHours > 0 && finance.overtimeHourlyRate === 0 ? "Не указана ставка переработки" : "",
+    plan.costMode !== "fixed" && plan.overtimeHours > 0 && finance.overtimeHourlyRate === 0 ? "Не указана ставка переработки" : "",
     plan.expeditionDays > 0 && !a.logistics?.readyForExpeditions ? "Готовность к экспедиции не подтверждена" : "",
   ].filter(Boolean);
   return <article aria-label={`Смета: ${a.fullName}`} className="rounded-lg border border-border bg-card p-4">
@@ -33,7 +33,7 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
         <div role="radiogroup" aria-label={`Источник стоимости: ${a.fullName}`} className="pill-tabs text-xs">
           {([["profile", "Из анкеты"], ["rate", "Своя ставка"], ["fixed", "Фикс за проект"]] as const).map(([mode, label]) => <Button key={mode} type="button" role="radio" aria-checked={plan.costMode === mode} variant="ghost" className={`pill-tab whitespace-normal ${plan.costMode === mode ? "pill-tab-active" : ""}`} onClick={() => setPlan(a.id, { costMode: mode, ...(mode === "rate" && !plan.manualRate ? { manualRate: finance.dayRate } : {}) })}>{label}</Button>)}
         </div>
-        {plan.costMode !== "profile" && <p className="mt-2 text-xs text-muted-foreground">Вручную · в анкете: {formatKzt(finance.dayRate)}/смена <button type="button" className="ml-2 underline" onClick={() => setPlan(a.id, { costMode: "profile" })}>Вернуть из анкеты</button></p>}
+        {plan.costMode !== "profile" && <p className="mt-2 text-xs text-muted-foreground">Вручную · в анкете: {formatKzt(finance.dayRate)}/смена <Button variant="link" size="sm" type="button" className="ml-2 h-auto p-0" onClick={() => setPlan(a.id, { costMode: "profile" })}>Вернуть из анкеты</Button></p>}
       </div>
       {plan.costMode === "profile" && <Num label="Ставка за смену, ₸" value={finance.dayRate} onChange={dayRate => setFinance({ dayRate })} />}
       {plan.costMode === "rate" && <Num label="Своя ставка за смену, ₸" value={plan.manualRate} onChange={manualRate => setPlan(a.id, { manualRate })} />}

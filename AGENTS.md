@@ -17,3 +17,5 @@
 - Producer formulas and input normalization live in a browser-safe calculation module, with a dedicated persisted plan store; both summary and calculator use the same budget aggregate to reconcile gross fees, withholding, employer taxes and totals.
 - Numeric fields backed by numbers use the shared NumericInput text draft and validator so clearing and decimal entry never force a leading zero; string-backed intake drafts retain their existing validation.
 - Budget synchronization loads before enabling edits, serializes debounced writes with revision checks, retains failed local drafts per owner and clears private calculator state on sign-out to avoid data loss and cross-account leakage.
+
+- Manual actor prices belong to persisted budget plans, never actor profiles; analytics derives its figures from the shared budget aggregate so views reconcile.
