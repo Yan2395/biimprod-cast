@@ -10,7 +10,7 @@ export const fieldAliases = {
   dateOfBirth: ["dateofbirth", "дата рождения"],
   height: ["heightcm", "рост", "height", "рост (см)"],
   location: ["город", "локация", "город проживания", "city", "location"],
-  primaryPhotoUrl: ["фото", "главное фото", "photo", "headshot", "ссылка на фото"],
+  primaryPhotoUrl: ["primaryphotourl", "фото", "главное фото", "photo", "headshot", "ссылка на фото"],
   videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel", "showreelurl"],
   contacts: ["телефон", "контакты", "telegram", "связь", "phone"],
   dayRate: ["ставка", "гонорар", "ставка за смену", "day rate", "rate"],

@@ -19,3 +19,6 @@
 - Budget synchronization loads before enabling edits, serializes debounced writes with revision checks, retains failed local drafts per owner and clears private calculator state on sign-out to avoid data loss and cross-account leakage.
 
 - Manual actor prices belong to persisted budget plans, never actor profiles; analytics derives its figures from the shared budget aggregate so views reconcile.
+- Intake portraits use a dedicated browser JPEG normalizer bounded below Sheets' cell limit and append their export column; embedded portraits respect blocked public storage and preserve existing spreadsheet column positions.
+- Profile image rendering is shared across cards and dossiers; book entrance uses local transforms rather than morphing narrow shelf spines into full pages to avoid stretched text and mobile clipping.
+- Imported intake field formatting and pitching privacy are shared by profile and book views so exported machine keys do not become UI labels or leak private contact fields.

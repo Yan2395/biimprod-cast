@@ -9,14 +9,14 @@ export interface IntakeForm {
   unionStatus: string; instagram: string; showreelUrl: string; imdbUrl: string; education: string; filmography: string;
   languages: string; accents: string; stuntSkills: string; instruments: string; driverLicense: string; passportExpiry: string;
   unavailableDates: string; travelReady: boolean; intimacy: "none" | "simulated" | "partial" | "full"; intimacyNotes: string;
-  signature: string; consent: boolean;
+  signature: string; consent: boolean; primaryPhotoUrl: string;
 }
 
 export const emptyIntake: IntakeForm = {
   legalName: "", stageName: "", pronouns: "", dateOfBirth: "", playableAgeMin: "", playableAgeMax: "", city: "", country: "", phone: "", email: "", agentInfo: "", emergencyContact: "",
   units: "metric", gender: "", ethnicity: "", height: "", heightIn: "", weight: "", eyeColor: "", hairColor: "", chest: "", waist: "", hips: "", shoeSize: "", jacketSize: "", tattoosOrScars: "",
   hairCut: false, hairDye: false, hairShave: false, unionStatus: "non_union", instagram: "", showreelUrl: "", imdbUrl: "", education: "", filmography: "",
-  languages: "", accents: "", stuntSkills: "", instruments: "", driverLicense: "", passportExpiry: "", unavailableDates: "", travelReady: false, intimacy: "none", intimacyNotes: "", signature: "", consent: false,
+  languages: "", accents: "", stuntSkills: "", instruments: "", driverLicense: "", passportExpiry: "", unavailableDates: "", travelReady: false, intimacy: "none", intimacyNotes: "", signature: "", consent: false, primaryPhotoUrl: "",
 };
 
 export function normalizeInstagram(v: string): string {
@@ -44,6 +44,7 @@ export function toRecord(f: IntakeForm): Record<string, string | number | boolea
     showreelUrl: f.showreelUrl, imdbUrl: f.imdbUrl, education: f.education, filmography: f.filmography, languages: f.languages, accents: f.accents, stuntSkills: f.stuntSkills,
     instruments: f.instruments, driverLicense: f.driverLicense, passportExpiry: f.passportExpiry, unavailableDates: f.unavailableDates, travelReady: f.travelReady,
     intimacyBoundary: f.intimacy, intimacyNotes: f.intimacyNotes, signed: Boolean(f.signature), consent: f.consent,
+    primaryPhotoUrl: f.primaryPhotoUrl,
   };
 }
 
