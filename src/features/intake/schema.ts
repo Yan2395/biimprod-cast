@@ -1,3 +1,4 @@
+import { fieldLabel, readableRecord } from './record-labels';
 export type Lang = "kk" | "ru" | "en";
 
 export interface IntakeForm {
@@ -9,14 +10,14 @@ export interface IntakeForm {
   unionStatus: string; instagram: string; showreelUrl: string; imdbUrl: string; education: string; filmography: string;
   languages: string; accents: string; stuntSkills: string; instruments: string; driverLicense: string; passportExpiry: string;
   unavailableDates: string; travelReady: boolean; intimacy: "none" | "simulated" | "partial" | "full"; intimacyNotes: string;
-  signature: string; consent: boolean; primaryPhotoUrl: string;
+  signature: string; consent: boolean; primaryPhotoUrl: string; dayRate: string; mimicryAtlas: string;
 }
 
 export const emptyIntake: IntakeForm = {
   legalName: "", stageName: "", pronouns: "", dateOfBirth: "", playableAgeMin: "", playableAgeMax: "", city: "", country: "", phone: "", email: "", agentInfo: "", emergencyContact: "",
   units: "metric", gender: "", ethnicity: "", height: "", heightIn: "", weight: "", eyeColor: "", hairColor: "", chest: "", waist: "", hips: "", shoeSize: "", jacketSize: "", tattoosOrScars: "",
   hairCut: false, hairDye: false, hairShave: false, unionStatus: "non_union", instagram: "", showreelUrl: "", imdbUrl: "", education: "", filmography: "",
-  languages: "", accents: "", stuntSkills: "", instruments: "", driverLicense: "", passportExpiry: "", unavailableDates: "", travelReady: false, intimacy: "none", intimacyNotes: "", signature: "", consent: false, primaryPhotoUrl: "",
+  languages: "", accents: "", stuntSkills: "", instruments: "", driverLicense: "", passportExpiry: "", unavailableDates: "", travelReady: false, intimacy: "none", intimacyNotes: "", signature: "", consent: false, primaryPhotoUrl: "", dayRate: "", mimicryAtlas: "[]",
 };
 
 export function normalizeInstagram(v: string): string {
@@ -44,15 +45,15 @@ export function toRecord(f: IntakeForm): Record<string, string | number | boolea
     showreelUrl: f.showreelUrl, imdbUrl: f.imdbUrl, education: f.education, filmography: f.filmography, languages: f.languages, accents: f.accents, stuntSkills: f.stuntSkills,
     instruments: f.instruments, driverLicense: f.driverLicense, passportExpiry: f.passportExpiry, unavailableDates: f.unavailableDates, travelReady: f.travelReady,
     intimacyBoundary: f.intimacy, intimacyNotes: f.intimacyNotes, signed: Boolean(f.signature), consent: f.consent,
-    primaryPhotoUrl: f.primaryPhotoUrl,
+    primaryPhotoUrl: f.primaryPhotoUrl, dayRate: num(f.dayRate), mimicryAtlas: f.mimicryAtlas,
   };
 }
 
 export const RECORD_KEYS = Object.keys(toRecord(emptyIntake));
 
-export function toCsv(records: Record<string, unknown>[]): string {
+export function toCsv(records: Record<string, unknown>[], lang: Lang = "en"): string {
   const esc = (v: unknown) => { const s = v === null || v === undefined ? "" : String(v); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  return [RECORD_KEYS.join(","), ...records.map((r) => RECORD_KEYS.map((k) => esc(r[k])).join(","))].join("\n");
+  return [RECORD_KEYS.map(k => esc(fieldLabel(k, lang))).join(","), ...records.map((r) => { const readable = readableRecord(r,lang); return RECORD_KEYS.map(k => esc(readable[fieldLabel(k,lang)])).join(","); })].join("\n");
 }
 
 export function download(name: string, content: string, type: string) {

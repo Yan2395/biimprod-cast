@@ -8,7 +8,7 @@ export function isPhotoValue(value: string): boolean {
   try { return new URL(value).protocol === 'https:'; } catch { return false; }
 }
 
-export async function preparePhoto(file: File): Promise<string> {
+export async function preparePhoto(file: File, maxLength = MAX_PHOTO_LENGTH): Promise<string> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('format');
   if (file.size > MAX_PHOTO_FILE_SIZE) throw new Error('size');
   const objectUrl = URL.createObjectURL(file);
@@ -28,7 +28,7 @@ export async function preparePhoto(file: File): Promise<string> {
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       for (const quality of [0.85, 0.7, 0.55, 0.4]) {
         const value = canvas.toDataURL('image/jpeg', quality);
-        if (value.length <= MAX_PHOTO_LENGTH) return value;
+        if (value.length <= maxLength) return value;
       }
     }
     throw new Error('size');

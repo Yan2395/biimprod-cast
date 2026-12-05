@@ -1,21 +1,23 @@
+import { fieldLabel, recordKey } from '@/features/intake/record-labels';
+import { parseAtlas } from '@/features/intake/atlas';
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
 import type { ActorGender, ActorProfile, ActorStatus } from "./types";
 
 export const fieldAliases = {
-  fullName: ["фио", "имя", "фамилия", "fullname", "full name", "actor name"],
-  gender: ["пол", "gender", "sex"],
+  fullName: ["фио", "имя", "фамилия", "fullname", "full name", "actor name", "полное имя", "толық аты-жөні"],
+  gender: ["пол", "gender", "sex", "жынысы"],
   age: ["возраст", "age", "лет"],
-  weight: ["вес", "weight", "weightkg", "вес (кг)"],
-  dateOfBirth: ["dateofbirth", "дата рождения"],
-  height: ["heightcm", "рост", "height", "рост (см)"],
-  location: ["город", "локация", "город проживания", "city", "location"],
-  primaryPhotoUrl: ["primaryphotourl", "фото", "главное фото", "photo", "headshot", "ссылка на фото"],
+  weight: ["вес", "weight", "weightkg", "вес (кг)", "weight (kg)", "салмағы (кг)"],
+  dateOfBirth: ["dateofbirth", "дата рождения", "date of birth", "туған күні"],
+  height: ["heightcm", "рост", "height", "height (cm)", "рост (см)", "бойы (см)"],
+  location: ["город", "локация", "город проживания", "city", "location", "қала"],
+  primaryPhotoUrl: ["primaryphotourl", "фото", "главное фото", "photo", "headshot", "ссылка на фото", "actor photo", "фотография актёра", "актёр фотосы"],
   videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel", "showreelurl"],
-  contacts: ["телефон", "контакты", "telegram", "связь", "phone"],
-  dayRate: ["ставка", "гонорар", "ставка за смену", "day rate", "rate"],
-  shoeSize: ["размер обуви", "обувь", "shoe size", "wardrobe.shoesize"],
-  clothingSize: ["размер одежды", "одежда", "clothing size", "wardrobe.jacketsize"],
+  contacts: ["телефон", "контакты", "telegram", "связь", "phone", "телефон"],
+  dayRate: ["ставка", "гонорар", "ставка за смену", "day rate", "rate", "dayrate", "actor fees (₸ / shift)", "гонорар актёра (₸ / смена)", "актёр гонорары (₸ / ауысым)"],
+  shoeSize: ["размер обуви", "обувь", "shoe size", "wardrobe.shoesize", "аяқкиім өлшемі"],
+  clothingSize: ["размер одежды", "одежда", "clothing size", "wardrobe.jacketsize", "киім өлшемі"],
 } as const;
 
 export type MappableField = keyof typeof fieldAliases;
@@ -74,19 +76,20 @@ export function normalizeVideoUrl(value: string): string {
 }
 
 const asText = (value: unknown) => String(value ?? "").trim();
-const asNumber = (value: unknown, fallback: number) => Number.parseInt(asText(value).replace(/\D/g, ""), 10) || fallback;
-const asGender = (value: unknown): ActorGender => { const text = asText(value).toLowerCase(); return text.startsWith("м") || text === "male" ? "male" : text.startsWith("ж") || text === "female" ? "female" : "other"; };
+const asNumber = (value: unknown, fallback: number) => (() => { const n = Number(asText(value).replace(/\s/g, "").replace(",", ".")); return asText(value) && Number.isFinite(n) ? n : fallback; })();
+const asGender = (value: unknown): ActorGender => { const text = asText(value).toLowerCase(); return text.startsWith("м") || text === "male" || text === "ер" ? "male" : text.startsWith("ж") || text === "female" || text === "әйел" ? "female" : "other"; };
 const asStatus = (value: unknown): ActorStatus => { const text = asText(value).toLowerCase(); return text.includes("шорт") ? "shortlist" : text.includes("проб") || text.includes("audition") ? "audition" : text.includes("откл") || text.includes("reject") ? "rejected" : "new"; };
 
 export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap): ActorProfile[] {
   const known = new Set(Object.values(mapping));
-  return rows.map((row, index) => {
+  return rows.map((sourceRow, index) => {
+    const row = { ...sourceRow, ...Object.fromEntries(Object.entries(sourceRow).map(([key,value]) => [recordKey(key),value])) };
     const fullName = asText(mapping.fullName ? row[mapping.fullName] : "") || `Актёр ${index + 1}`;
     const contact = asText(mapping.contacts ? row[mapping.contacts] : "");
     const phone = contact.match(/\+?[\d\s()-]{7,}/)?.[0]?.trim();
     const image = normalizeImageUrl(asText(mapping.primaryPhotoUrl ? row[mapping.primaryPhotoUrl] : ""));
     const video = normalizeVideoUrl(asText(mapping.videoShowreelUrl ? row[mapping.videoShowreelUrl] : ""));
-    const extras = Object.fromEntries(Object.entries(row).filter(([key, value]) => !known.has(key) && asText(value)).map(([key, value]) => [key, asText(value)]));
+    const extras = Object.fromEntries(Object.entries(sourceRow).filter(([key, value]) => !known.has(key) && recordKey(key) !== "mimicryAtlas" && asText(value)).map(([key, value]) => [fieldLabel(key), asText(value)]));
     const rate = mapping.dayRate ? asNumber(row[mapping.dayRate], 0) : 0;
     const shoe = asText(mapping.shoeSize ? row[mapping.shoeSize] : ""); const cloth = asText(mapping.clothingSize ? row[mapping.clothingSize] : "");
     const weight = mapping.weight ? Number(asText(row[mapping.weight]).replace(",", ".")) : NaN;
@@ -94,6 +97,6 @@ export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap
     const today = new Date();
     const birthAge = dob && Number.isFinite(dob.getTime()) ? today.getFullYear() - dob.getFullYear() - (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate()) ? 1 : 0) : 18;
     const city = asText(mapping.location ? row[mapping.location] : "");
-    return { ...(Number.isFinite(weight) && weight > 0 ? {weight} : {}), wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false }, financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" }, logistics: { cityOfOrigin: city, readyForExpeditions: false, unavailabilityDates: [] }, id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", birthAge), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
+    return { ...(Number.isFinite(weight) && weight > 0 ? {weight} : {}), wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false }, financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" }, logistics: { cityOfOrigin: city, readyForExpeditions: ["true", "Yes", "Да", "Иә"].includes(asText(row["travelReady"])), unavailabilityDates: [] }, id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", birthAge), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], mimicryAtlas: parseAtlas(asText(row["mimicryAtlas"])), ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
   });
 }

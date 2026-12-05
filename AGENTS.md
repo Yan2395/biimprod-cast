@@ -22,3 +22,6 @@
 - Intake portraits use a dedicated browser JPEG normalizer bounded below Sheets' cell limit and append their export column; embedded portraits respect blocked public storage and preserve existing spreadsheet column positions.
 - Profile image rendering is shared across cards and dossiers; book entrance uses local transforms rather than morphing narrow shelf spines into full pages to avoid stretched text and mobile clipping.
 - Imported intake field formatting and pitching privacy are shared by profile and book views so exported machine keys do not become UI labels or leak private contact fields.
+
+- Localized UI uses a shared locale store and source catalog; imported/exported profile labels use the intake label map while internal typed identities remain stable for budget integrity.
+- Intake expression galleries use bounded validated JPEG arrays in a dedicated module so local drafts and spreadsheet cells stay safe.

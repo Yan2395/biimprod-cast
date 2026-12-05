@@ -12,7 +12,7 @@ export const demoActors: ActorProfile[] = [
 ];
 
 export const defaultPdfConfig: PdfExportConfig = {
-  projectTitle: "Пепел и свет",
+  projectTitle: "",
   clientName: "",
   agencyName: "",
   castingDirectorName: "",

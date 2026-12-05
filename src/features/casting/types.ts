@@ -6,9 +6,10 @@ export const TAX_LABELS: Record<TaxStatus, string> = { individual_entrepreneur: 
 export interface Wardrobe { shoeSize?: string; clothingSize?: string; headSize?: string; bustWaistHips?: string; tattoosOrScars?: string; hairModificationAllowed: boolean }
 export interface Financials { dayRate: number; overtimeHourlyRate: number; taxStatus: TaxStatus; buyoutRights: string }
 export interface Logistics { cityOfOrigin: string; passportValidUntil?: string; readyForExpeditions: boolean; unavailabilityDates: string[] }
-export type SortMode = "date" | "age-asc" | "age-desc" | "height-asc" | "height-desc" | "rating-desc";
+export type SortMode = "date" | "age-asc" | "age-desc" | "height-asc" | "height-desc" | "rating-desc" | "fee-asc" | "fee-desc";
 
 export interface ActorProfile {
+  mimicryAtlas?: import("@/features/intake/atlas").ExpressionImage[];
   id: string;
   fullName: string;
   gender: ActorGender;
@@ -63,6 +64,7 @@ export interface Filters {
   minWeight: number;
   maxWeight: number;
   hasVideo: boolean;
+  maxFee?: number; minFee?: number; location?: string; skills?: string; languages?: string; eyeColor?: string; hairColor?: string; travelReady?: boolean; hasAtlas?: boolean;
 }
 
 export const STATUS_LABELS: Record<ActorStatus, string> = {

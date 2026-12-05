@@ -31,3 +31,8 @@
 - [x] Адаптивные записанные анкеты и добавление фотографий
 - [x] Исправление открытия книг и устранение повторяющихся действий
 - [x] Проверка фотографий, анкет и полки на телефоне и компьютере
+
+- [ ] Global English / Russian / Kazakh localization and readable exports
+- [ ] Persisted custom project title and remove cover branding
+- [ ] Intake actor fees and expression atlas, linked filters and profile editing
+- [ ] Adaptive book presentation, UI cleanup and end-to-end checks
