@@ -19,10 +19,10 @@
  */
 
 @theme inline {
-  --font-display: "Inter", sans-serif;
+  --font-display: "Manrope", sans-serif;
   --color-primary-deep: var(--primary-deep);
   --color-primary-darkest: var(--primary-darkest);
-  --font-sans: "Inter", sans-serif;
+  --font-sans: "Manrope", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -75,7 +75,7 @@
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 0.5rem;
   --background: oklch(0.97 0.004 247);
   --foreground: oklch(0.22 0.004 265);
   --card: oklch(1 0 0);
@@ -187,14 +187,14 @@
 @utility toolbar-button { @apply flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-3.5 text-sm text-foreground transition hover:border-primary/40; }
 @utility view-button { @apply grid size-8 place-items-center rounded-lg text-muted-foreground; }
 @utility view-button-active { @apply bg-card text-primary; box-shadow: var(--shadow-soft); }
-@utility metric { @apply rounded-2xl bg-card px-3.5 py-2.5; box-shadow: var(--shadow-soft); & strong { @apply block text-xl font-bold leading-none; } & span { @apply mt-1 block text-[11px] text-muted-foreground; } }
+@utility metric { padding: 10px 14px; & strong { @apply block text-xl font-bold leading-none; } & span { @apply mt-1 block text-[11px] text-muted-foreground; } }
 @utility field-label { @apply mb-1.5 block text-xs font-medium text-muted-foreground; }
 @utility field { @apply w-full rounded-xl border border-border bg-muted px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:bg-card focus:outline-none; }
 @utility chip { @apply rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition hover:text-foreground; }
 @utility chip-active { @apply border-primary bg-primary text-primary-foreground hover:text-primary-foreground; }
 @utility counter { @apply rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground; }
 @utility bank-card { @apply rounded-2xl bg-card; box-shadow: var(--shadow-soft); }
-@utility balance-card { @apply rounded-3xl text-primary-foreground; background: var(--gradient-balance); box-shadow: 0 12px 30px color-mix(in oklab, var(--primary) 30%, transparent); }
+
 @utility pill-tabs { @apply grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-muted p-1; }
 @utility pill-tab { @apply rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition; }
 @utility pill-tab-active { @apply bg-card text-foreground; box-shadow: var(--shadow-soft); }
@@ -208,11 +208,33 @@
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 
 /* ===== Skeuomorphic digital shelf ===== */
-:root { --wood: oklch(0.36 0.07 45); --wood-dark: oklch(0.24 0.05 40); --wood-light: oklch(0.5 0.08 55); --paper: oklch(0.94 0.03 85); --paper-ink: oklch(0.25 0.03 50); --stamp: oklch(0.52 0.19 27); --foil: oklch(0.82 0.12 85); --leather: oklch(0.3 0.06 30); --ribbon-blue: oklch(0.55 0.14 250); --ribbon-red: oklch(0.38 0.13 25); }
+:root { --wood: oklch(0.36 0.07 45); --wood-dark: oklch(0.24 0.05 40); --wood-light: oklch(0.5 0.08 55); --paper: var(--card); --paper-ink: var(--foreground); --stamp: oklch(0.52 0.19 27); --foil: oklch(0.82 0.12 85); --leather: oklch(0.3 0.06 30); --ribbon-blue: oklch(0.55 0.14 250); --ribbon-red: oklch(0.38 0.13 25); }
 @theme inline { --color-paper: var(--paper); --color-paper-ink: var(--paper-ink); --color-stamp: var(--stamp); --color-foil: var(--foil); --font-typewriter: "Special Elite", "Courier New", monospace; }
 @utility shelf-room { background: radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--foil) 30%, transparent), transparent 60%), linear-gradient(var(--wood-dark), color-mix(in oklab, var(--wood-dark) 70%, black)); box-shadow: inset 0 0 120px color-mix(in oklab, black 70%, transparent); }
 @utility shelf-plank { height: 22px; background: repeating-linear-gradient(90deg, transparent 0 37px, color-mix(in oklab, black 10%, transparent) 37px 39px), linear-gradient(var(--wood-light), var(--wood) 45%, var(--wood-dark)); box-shadow: 0 1px 0 color-mix(in oklab, white 25%, transparent) inset, 0 14px 22px color-mix(in oklab, black 65%, transparent); }
 @utility book-spine { transform-style: preserve-3d; background: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in oklab, black 8%, transparent) 3px 4px), linear-gradient(90deg, color-mix(in oklab, var(--leather) 70%, black), var(--leather) 25%, color-mix(in oklab, var(--leather) 85%, white) 50%, var(--leather) 75%, color-mix(in oklab, var(--leather) 60%, black)); box-shadow: 4px 0 10px color-mix(in oklab, black 50%, transparent), inset 0 0 0 1px color-mix(in oklab, black 40%, transparent); }
 @utility foil { color: var(--foil); text-shadow: 0 1px 0 color-mix(in oklab, black 60%, transparent), 0 -1px 0 color-mix(in oklab, white 25%, transparent); }
-@utility paper-page { background: radial-gradient(ellipse at 30% 20%, transparent 50%, color-mix(in oklab, var(--wood-light) 18%, transparent)), var(--paper); color: var(--paper-ink); }
-@utility rubber-stamp { color: var(--stamp); border: 3px double var(--stamp); opacity: .85; transform: rotate(-8deg); letter-spacing: .12em; }
+@utility paper-page { background: var(--paper); color: var(--paper-ink); font-family: var(--font-sans); }
+@utility rubber-stamp { color: var(--stamp); border: 3px double var(--stamp); opacity: .85; transform: rotate(-8deg); letter-spacing: 0; }
+
+/* Neon Rush: neutral charcoal, electric mint, clear data surfaces. */
+:root, .dark {
+ --background: oklch(0.17 0 0); --foreground: oklch(0.95 0.004 160);
+ --card: oklch(0.22 0.003 160); --card-foreground: var(--foreground);
+ --popover: var(--card); --popover-foreground: var(--foreground);
+ --primary: oklch(0.88 0.2 162); --primary-foreground: oklch(0.17 0 0);
+ --primary-deep: oklch(0.78 0.18 162); --primary-darkest: oklch(0.68 0.15 162);
+ --secondary: oklch(0.27 0.004 160); --secondary-foreground: var(--foreground);
+ --muted: oklch(0.27 0.004 160); --muted-foreground: oklch(0.72 0.006 160);
+ --accent: oklch(0.32 0.055 162); --accent-foreground: var(--primary);
+ --border: oklch(0.34 0.004 160); --input: var(--border); --border-strong: oklch(0.44 0.004 160); --ring: var(--primary);
+ --workspace: var(--background); --overlay: oklch(0.08 0 0 / 80%);
+ --preview: var(--card); --preview-foreground: var(--foreground); --preview-line: var(--border);
+ --success: var(--primary); --rating: oklch(0.82 0.14 85); --warning: oklch(0.8 0.14 70);
+ --chart-1: var(--primary); --chart-2: oklch(0.73 0.13 225); --chart-3: oklch(0.77 0.14 85); --chart-4: oklch(0.68 0.19 20); --chart-5: oklch(0.78 0.08 320);
+ --gradient-balance: var(--card); --leather: oklch(0.28 0.009 160); --foil: var(--primary); --wood-dark: oklch(0.18 0 0); --wood: oklch(0.28 0.004 160); --wood-light: oklch(0.34 0.005 160);
+}
+@utility balance-card { color: var(--foreground); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: var(--radius); box-shadow: none; }
+@utility metric { background: transparent; box-shadow: none; border-radius: 0; }
+
+* { letter-spacing: 0 !important; }

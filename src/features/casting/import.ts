@@ -10,7 +10,7 @@ export const fieldAliases = {
   age: ["возраст", "age", "лет"],
   weight: ["вес", "weight", "weightkg", "вес (кг)", "weight (kg)", "салмағы (кг)"],
   dateOfBirth: ["dateofbirth", "дата рождения", "date of birth", "туған күні"],
-  height: ["heightcm", "рост", "height", "height (cm)", "рост (см)", "бойы (см)"],
+  height: ["heightcm", "рост", "height", "height (cm)", "height (cm)", "рост (см)", "бойы (см)"],
   location: ["город", "локация", "город проживания", "city", "location", "қала"],
   primaryPhotoUrl: ["primaryphotourl", "фото", "главное фото", "photo", "headshot", "ссылка на фото", "actor photo", "фотография актёра", "актёр фотосы"],
   videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel", "showreelurl"],

@@ -4,6 +4,7 @@ import { demoActors, defaultPdfConfig } from "./data";
 import { defaultAssignments, defaultRoles, defaultStages, newId, type CastingRole, type PipelineStage, type RoleAssignments } from "./pipeline";
 import type { ActorProfile, ActorStatus, PdfExportConfig } from "./types";
 import type { ColumnMap } from "./import";
+import { fieldLabel } from "@/features/intake/record-labels";
 
 interface CastingState {
   actors: ActorProfile[];
@@ -83,6 +84,6 @@ export const useCastingStore = create<CastingState>()(
         return { assignments: { ...s.assignments, [roleId]: current } };
       }),
     }),
-    { name: "casting-director-workspace-v1", version: 5, migrate: (persisted) => { const p = { roles: defaultRoles, stages: defaultStages, assignments: defaultAssignments, lastSheet: null, pitchingMode: false, pairNotes: {}, budgetShifts: 10, budgetOvertime: 0, ...(persisted as object) } as CastingState; const cfg = p.pdfConfig ?? defaultPdfConfig; if (cfg.projectTitle === "Пепел и свет") cfg.projectTitle = ""; return { ...p, pdfConfig: { ...cfg, visibleFields: { ...defaultPdfConfig.visibleFields, ...cfg.visibleFields } } } as never; } },
+    { name: "casting-director-workspace-v1", version: 5, migrate: (persisted) => { const p = { roles: defaultRoles, stages: defaultStages, assignments: defaultAssignments, lastSheet: null, pitchingMode: false, pairNotes: {}, budgetShifts: 10, budgetOvertime: 0, ...(persisted as object) } as CastingState; const cfg = p.pdfConfig ?? defaultPdfConfig; if (cfg.projectTitle === "Пепел и свет") cfg.projectTitle = ""; return { ...p, actors:p.actors.map(a=>({...a,customFields:Object.fromEntries(Object.entries(a.customFields).map(([key,value])=>[fieldLabel(key),value]))})), pdfConfig: { ...cfg, visibleFields: { ...defaultPdfConfig.visibleFields, ...cfg.visibleFields } } } as never; } },
   ),
 );

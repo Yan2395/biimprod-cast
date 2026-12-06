@@ -14,8 +14,8 @@ describe('Actor intake photos', () => {
     expect(record['primaryPhotoUrl']).toBe(photo);
   });
   it('appends the portrait without shifting existing spreadsheet values', () => {
-    expect(RECORD_KEYS.at(-1)).toBe('primaryPhotoUrl');
-    expect(RECORD_KEYS.at(-2)).toBe('consent');
+    expect(RECORD_KEYS.indexOf('primaryPhotoUrl')).toBe(RECORD_KEYS.indexOf('consent') + 1);
+    expect(RECORD_KEYS.indexOf('dayRate')).toBeGreaterThan(RECORD_KEYS.indexOf('primaryPhotoUrl'));
   });
   it('rejects an oversized embedded photo instead of losing the submitted form', () => {
     expect(isPhotoValue(`data:image/jpeg;base64,${'A'.repeat(MAX_PHOTO_LENGTH)}`)).toBe(false);

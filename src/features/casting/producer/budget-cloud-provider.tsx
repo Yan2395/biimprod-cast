@@ -83,7 +83,9 @@ export function BudgetCloudProvider({ children }: { children: ReactNode }) {
           return changed && before && (changed.status !== before.status || changed.financials !== before.financials || changed.logistics !== before.logistics)
             ? { ...a, status: changed.status, ...(changed.financials ? { financials: changed.financials } : {}), ...(changed.logistics ? { logistics: changed.logistics } : {}) } : a;
         });
-        useCalc.setState({ budgetActors: updated });
+        const known = new Set(updated.map(a=>a.id));
+        const added = next.actors.filter(a=>!known.has(a.id) && (a.status === "shortlist" || a.status === "audition") && previous.actors.find(p=>p.id===a.id)?.status !== a.status);
+        useCalc.setState({ budgetActors: [...updated,...added] });
       } else useCalc.setState({ budgetActors: null, budgetSource: null });
       queue();
     });
