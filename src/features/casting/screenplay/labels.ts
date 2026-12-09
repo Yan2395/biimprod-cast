@@ -23,6 +23,7 @@ const labels = {
  duplicate: ['A role with this name already exists.', 'Роль с таким именем уже есть в проекте.', 'Бұл атаумен рөл жобада бар.'],
  empty: ['No characters found.', 'Персонажи не найдены.', 'Кейіпкерлер табылмады.'],
  invalid: ['Check role names, ages and scene numbers.', 'Проверьте имена, возраст и номера сцен.', 'Аттарды, жасты және көрініс нөмірлерін тексеріңіз.'],
+ analysisInvalid: ['The AI response could not be validated. Your screenplay text is preserved.', 'Не удалось проверить ответ AI. Текст сценария сохранён.', 'AI жауабын тексеру мүмкін болмады. Сценарий мәтіні сақталды.'],
  input: ['Enter 30–200,000 characters.', 'Введите от 30 до 200 000 символов.', '30–200 000 таңба енгізіңіз.'],
  type: ['Use a TXT or PDF file.', 'Выберите файл TXT или PDF.', 'TXT немесе PDF файлын таңдаңыз.'],
  size: ['Maximum file size: 10 MB.', 'Размер файла — до 10 МБ.', 'Файл көлемі 10 МБ-тан аспауы керек.'],

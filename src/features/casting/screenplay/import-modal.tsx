@@ -23,7 +23,7 @@ export function ScreenplayImportModal({ onClose, onAdded }: { onClose: () => voi
   const analyze=async()=>{
     if(!screenplayInput.safeParse({text,language:lang}).success){setError(l('input'));return;}
     setBusy(true);setError('');
-    try { const response=await run({data:{text,language:lang}}); if(response.error){setError(l(response.error));return;} const value=response.result;
+    try { const response=await run({data:{text,language:lang}}); if(response.error){setError(l(response.error==='invalid'?'analysisInvalid':response.error));return;} const value=response.result;
       setResult(value);setDrafts(value.roles.map(role=>({role,selected:!roles.some(r=>normalizedRoleName(r.title)===normalizedRoleName(role.name)),sceneText:role.sceneNumbers.join(', '),ageMin:role.ageMin===null?'':String(role.ageMin),ageMax:role.ageMax===null?'':String(role.ageMax)})));
     } catch { setError(l('unknown')); } finally {setBusy(false);}
   };
