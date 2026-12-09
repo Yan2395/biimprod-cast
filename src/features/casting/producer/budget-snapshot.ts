@@ -1,10 +1,11 @@
+import { scenePlanSchema } from "../screenplay/schema";
 import { z } from "zod";
 import { normalizePlan, normalizeSettings, type ActorPlan } from "./calculations";
 import type { ActorProfile } from "../types";
 
 const number = z.number().finite().min(0).max(Number.MAX_SAFE_INTEGER);
 const plan = z.object({ shifts: number, nightShifts: number, overtimeHours: number, prepDays: number, expeditionDays: number,
-  costMode: z.enum(["profile", "rate", "fixed"]).default("profile"), manualRate: number.default(0), manualFee: number.default(0) });
+  costMode: z.enum(["profile", "rate", "fixed"]).default("profile"), manualRate: number.default(0), manualFee: number.default(0), screenplay: scenePlanSchema.optional() });
 const settings = z.object({
   nightCoef: number, prepRatio: number, perDiem: number, hotel: number, travel: number, catering: number,
   wardrobe: number, agencyPct: number, buyout: number, contingencyPct: number, productionBudget: number,

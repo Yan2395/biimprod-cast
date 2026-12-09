@@ -1,7 +1,8 @@
+import { scenePlanSchema, type ScenePlan } from "../screenplay/schema";
 import type { ActorProfile, TaxStatus } from "../types";
 
 export type CostMode = "profile" | "rate" | "fixed";
-export interface ActorPlan { shifts: number; nightShifts: number; overtimeHours: number; prepDays: number; expeditionDays: number; costMode: CostMode; manualRate: number; manualFee: number }
+export interface ActorPlan { shifts: number; nightShifts: number; overtimeHours: number; prepDays: number; expeditionDays: number; costMode: CostMode; manualRate: number; manualFee: number; screenplay?: ScenePlan | undefined }
 export interface CalcSettings {
   nightCoef: number; prepRatio: number; perDiem: number; hotel: number; travel: number; catering: number;
   wardrobe: number; agencyPct: number; buyout: number; contingencyPct: number; productionBudget: number;
@@ -16,8 +17,9 @@ export const defaults: CalcSettings = {
 const amount = (value: unknown, fallback = 0): number => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : fallback;
 export function normalizePlan(plan?: Partial<ActorPlan>): ActorPlan {
   const mode = plan?.costMode;
+  const screenplay = scenePlanSchema.safeParse(plan?.screenplay);
   return { shifts: amount(plan?.shifts, 10), nightShifts: amount(plan?.nightShifts), overtimeHours: amount(plan?.overtimeHours), prepDays: amount(plan?.prepDays, 1), expeditionDays: amount(plan?.expeditionDays),
-    costMode: mode === "rate" || mode === "fixed" ? mode : "profile", manualRate: amount(plan?.manualRate), manualFee: amount(plan?.manualFee) };
+    costMode: mode === "rate" || mode === "fixed" ? mode : "profile", manualRate: amount(plan?.manualRate), manualFee: amount(plan?.manualFee), ...(screenplay.success ? { screenplay: screenplay.data } : {}) };
 }
 export function normalizeSettings(settings?: Partial<CalcSettings>): CalcSettings {
   const result = { ...defaults };

@@ -5,6 +5,7 @@ export interface CastingRole {
   targetGender?: "male" | "female" | "any";
   targetAgeRange?: [number, number];
   targetHeightRange?: [number, number];
+  scriptScenes?: { importId: string; label: string; sceneNumbers: number[] };
 }
 
 export interface PipelineStage {

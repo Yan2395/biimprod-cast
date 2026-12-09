@@ -26,3 +26,5 @@
 - Localized UI uses a shared locale store and source catalog; imported/exported profile labels use the intake label map while internal typed identities remain stable for budget integrity.
 - Intake expression galleries use bounded validated JPEG arrays in a dedicated module so local drafts and spreadsheet cells stay safe.
 - Count-dependent candidate and age labels use the shared localization plural helpers so Russian endings stay consistent across actor views.
+- Screenplay file extraction, validated AI results and scene-based shift proposals live in dedicated feature modules; authenticated screenplay analysis uses the Gateway SDK without modifying actor matching.
+- Scene references are namespaced by import; budget plans preserve scene provenance and user-entered productivity, while only explicit confirmation changes paid shifts.

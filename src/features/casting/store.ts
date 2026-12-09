@@ -1,3 +1,4 @@
+import { useCalc } from "./producer/calculator-store";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { demoActors, defaultPdfConfig } from "./data";
@@ -33,6 +34,7 @@ interface CastingState {
   setStatus: (id: string, status: ActorStatus) => void;
   setPdfConfig: (patch: Partial<PdfExportConfig>) => void;
   addRole: (title: string, description: string) => string;
+  addRoles: (roles: Omit<CastingRole, "id">[]) => string[];
   updateRole: (id: string, patch: Partial<CastingRole>) => void;
   removeRole: (id: string) => void;
   setStages: (stages: PipelineStage[]) => void;
@@ -70,8 +72,9 @@ export const useCastingStore = create<CastingState>()(
       setStatus: (id, status) => set((state) => ({ actors: state.actors.map((actor) => actor.id === id ? { ...actor, status } : actor) })),
       setPdfConfig: (patch) => set((state) => ({ pdfConfig: { ...state.pdfConfig, ...patch } })),
       addRole: (title, description) => { const id = newId("role"); set((s) => ({ roles: [...s.roles, { id, title, description }] })); return id; },
+      addRoles: (roles) => { const created = roles.map(role => ({ ...role, id: newId("role") })); set(s => ({ roles: [...s.roles, ...created] })); return created.map(role => role.id); },
       updateRole: (id, patch) => set((s) => ({ roles: s.roles.map((r) => r.id === id ? { ...r, ...patch } : r) })),
-      removeRole: (id) => set((s) => { const { [id]: _removed, ...rest } = s.assignments; return { roles: s.roles.filter((r) => r.id !== id), assignments: rest }; }),
+      removeRole: (id) => { const calc = useCalc.getState(); for (const [actorId, plan] of Object.entries(calc.plans)) { if (plan.screenplay?.sources.some(source => source.roleId === id)) calc.setPlan(actorId, { screenplay: { ...plan.screenplay, sources: plan.screenplay.sources.filter(source => source.roleId !== id) } }); } set((s) => { const { [id]: _removed, ...rest } = s.assignments; return { roles: s.roles.filter((r) => r.id !== id), assignments: rest }; }); },
       setStages: (stages) => set((s) => {
         const valid = new Set(stages.map((st) => st.id)); const fallback = stages[0]?.id;
         const assignments: RoleAssignments = {};

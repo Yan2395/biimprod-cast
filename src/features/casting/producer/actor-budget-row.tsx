@@ -1,3 +1,4 @@
+import { SceneShiftProposal } from "../screenplay/shift-proposal";
 import { t as tr, useLocale } from '@/features/localization/locale';
 import { useState } from "react";
 import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
@@ -51,6 +52,7 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
       <Num label={tr("Дней экспедиции")} value={plan.expeditionDays} onChange={expeditionDays => setPlan(a.id, { expeditionDays })} />
       <label><span className="field-label">{tr("Налоговый статус")}</span><select className="field rounded-lg" value={finance.taxStatus} onChange={e => setFinance({ taxStatus: e.target.value as TaxStatus })}>{(Object.keys(TAX_LABELS) as TaxStatus[]).map(key => <option key={key} value={key}>{tr(TAX_LABELS[key])}</option>)}</select></label>
     </div>}
+    <SceneShiftProposal actorId={a.id} plan={plan} />
     {warnings.length > 0 && <ul className="mt-3 space-y-1 text-xs text-warning">{warnings.map(warning => <li key={warning} className="flex items-start gap-2"><AlertTriangle className="size-3.5 shrink-0" />{tr(warning)}</li>)}</ul>}
     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-3 text-xs sm:grid-cols-3">
       {([[tr("Гонорар до удержаний"), c.fee], [tr("Налоги сверху"), c.taxes], [tr("Экспедиция"), c.logistics], [tr("Питание"), c.catering], [tr("Агентство"), c.agency]] as [string, number][]).map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{tr(label)}</dt><dd className="mt-1 font-medium tabular-nums">{formatKzt(value)}</dd></div>)}

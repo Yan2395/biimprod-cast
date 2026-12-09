@@ -1,3 +1,5 @@
+import { ScreenplayImportModal } from "@/features/casting/screenplay/import-modal";
+import { scriptLabel } from "@/features/casting/screenplay/labels";
 import { formatAge } from '@/features/localization/plurals';
 import { profileFields } from '@/features/casting/profile-fields';
 import { t as tr, useLocale } from '@/features/localization/locale';
@@ -38,6 +40,7 @@ export function PipelineModal({ onClose, onOpenActor, onAiMatch }: { onClose: ()
   useLocale();
   const { roles, stages, assignments, actors, addRole, updateRole, removeRole, assign } = useCastingStore();
   const [roleId, setRoleId] = useState(roles[0]?.id ?? "");
+  const [scriptOpen, setScriptOpen] = useState(false);
   const [editStages, setEditStages] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [adding, setAdding] = useState("");
@@ -45,6 +48,7 @@ export function PipelineModal({ onClose, onOpenActor, onAiMatch }: { onClose: ()
   const map = role ? assignments[role.id] ?? {} : {};
   const unassigned = actors.filter((a) => !map[a.id]);
 
+  if (scriptOpen) return <ScreenplayImportModal onClose={() => setScriptOpen(false)} onAdded={id => { setRoleId(id); setScriptOpen(false); }} />;
   return <Modal title={tr("Роли и этапы кастинга")} onClose={onClose} wide><div className="space-y-4 p-5">
     <div className="flex flex-wrap items-center gap-2">
       {roles.map((r) => <Button variant="ghost" key={r.id} onClick={() => setRoleId(r.id)} className={`chip ${r.id === roleId ? "chip-active" : ""}`}>{r.title} <span className="counter">{Object.keys(assignments[r.id] ?? {}).length}</span></Button>)}
@@ -52,6 +56,7 @@ export function PipelineModal({ onClose, onOpenActor, onAiMatch }: { onClose: ()
         <input className="field h-9 w-44" placeholder={tr("Новая роль…")} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
         <Button variant="ghost" aria-label={tr("Добавить роль")} className="icon-button"><Plus className="size-4" /></Button>
       </form>
+      <Button variant="outline" onClick={() => setScriptOpen(true)}><Sparkles className="size-4" />{scriptLabel("title")}</Button>
       <Button variant="ghost" className="secondary-button ml-auto" onClick={() => setEditStages((v) => !v)}>{editStages ? tr("Скрыть настройку") : tr("Настроить этапы")}</Button>
     </div>
     {editStages && <StageEditor onDone={() => setEditStages(false)} />}
@@ -59,6 +64,7 @@ export function PipelineModal({ onClose, onOpenActor, onAiMatch }: { onClose: ()
       <div className="grid gap-3 rounded-xl border border-border bg-card p-4 md:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <input className="field font-display" value={role.title} maxLength={80} onChange={(e) => updateRole(role.id, { title: e.target.value })} aria-label={tr("Название роли")} />
+          {role.scriptScenes && <p className="text-xs text-muted-foreground">{scriptLabel("scenes")}: {new Set(role.scriptScenes.sceneNumbers).size} · {role.scriptScenes.label}</p>}
           <textarea className="field min-h-20" placeholder={tr("Описание роли: возраст, типаж, характер, навыки…")} maxLength={4000} value={role.description} onChange={(e) => updateRole(role.id, { description: e.target.value })} />
         </div>
         <div className="flex flex-col gap-2 md:w-48">
