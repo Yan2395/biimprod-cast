@@ -36,3 +36,7 @@
 - [x] Persisted custom project title and remove cover branding
 - [x] Intake actor fees and expression atlas, linked filters and profile editing
 - [x] Adaptive book presentation, UI cleanup and end-to-end checks
+
+- [x] Корректные склонения кандидатов и возраста без изменения дизайна
+- [x] Нижняя навигация только на мобильных экранах (md:hidden)
+- [x] Подсказка состава бюджета и проверка пересчёта при смене статусов

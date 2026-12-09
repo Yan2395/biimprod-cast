@@ -1,3 +1,4 @@
+import { formatAge } from '@/features/localization/plurals';
 import { t as tr, useLocale } from '@/features/localization/locale';
 import { Button } from '@/components/ui/button';
 import { useState } from "react";
@@ -39,10 +40,10 @@ export function ChemistryBoard({ actors }: { actors: ActorProfile[] }) {
           <div className="flex justify-around gap-4 pt-2 text-center text-xs">{chosen.map((a) => <div key={a.id} className="w-24"><strong className="block truncate">{a.fullName}</strong><span className="text-muted-foreground">{a.height} {tr("см")}{a.height > minH ? ` · +${a.height - minH}` : ""}</span></div>)}</div>
         </section>
         <section className="grid gap-3" style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(0, 1fr))` }}>
-          {chosen.map((a) => <div key={a.id} className="overflow-hidden rounded-xl border border-border bg-card text-xs"><div className="aspect-[4/5] bg-muted">{a.primaryPhotoUrl && <img src={a.primaryPhotoUrl} alt={a.fullName} className="h-full w-full object-cover" />}</div><div className="space-y-1 p-3"><strong className="block font-display text-sm">{a.fullName}</strong><p className="text-muted-foreground">{a.age} {tr("лет ·")}{a.location}</p><p className="text-rating">★ {a.rating.toFixed(1)}</p>{!pitching && a.directorNotes && <p className="line-clamp-3">{a.directorNotes}</p>}</div></div>)}
+          {chosen.map((a) => <div key={a.id} className="overflow-hidden rounded-xl border border-border bg-card text-xs"><div className="aspect-[4/5] bg-muted">{a.primaryPhotoUrl && <img src={a.primaryPhotoUrl} alt={a.fullName} className="h-full w-full object-cover" />}</div><div className="space-y-1 p-3"><strong className="block font-display text-sm">{a.fullName}</strong><p className="text-muted-foreground">{formatAge(a.age)} · {a.location}</p><p className="text-rating">★ {a.rating.toFixed(1)}</p>{!pitching && a.directorNotes && <p className="line-clamp-3">{a.directorNotes}</p>}</div></div>)}
         </section>
         {!pitching && <section className="space-y-3"><h3 className="font-display text-sm font-medium">{tr("Заметки о парах")}</h3>
-          {pairs.map(([a, b]) => { const k = pairKey(a.id, b.id); return <label key={k} className="block rounded-xl border border-border bg-card p-3"><span className="field-label">{a.fullName} × {b.fullName} {tr("· разница")}{Math.abs(a.height - b.height)} {tr("см,")}{Math.abs(a.age - b.age)} {tr("лет")}</span><textarea className="field min-h-16 resize-y" maxLength={1000} value={pairNotes[k] ?? ""} placeholder={tr("Как смотрятся вместе?")} onChange={(e) => setPairNote(a.id, b.id, e.target.value)} /></label>; })}
+          {pairs.map(([a, b]) => { const k = pairKey(a.id, b.id); return <label key={k} className="block rounded-xl border border-border bg-card p-3"><span className="field-label">{a.fullName} × {b.fullName} {tr("· разница")}{Math.abs(a.height - b.height)} {tr("см,")}{formatAge(Math.abs(a.age - b.age))}</span><textarea className="field min-h-16 resize-y" maxLength={1000} value={pairNotes[k] ?? ""} placeholder={tr("Как смотрятся вместе?")} onChange={(e) => setPairNote(a.id, b.id, e.target.value)} /></label>; })}
         </section>}
       </>}
     </div>

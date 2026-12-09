@@ -15,7 +15,7 @@ const items: { id: NavSection; label: string; icon: LucideIcon }[] = [
 export function BottomNav({ active, badge, onSelect }: { active: NavSection; badge: number; onSelect: (s: NavSection) => void }) {
   useLocale();
   return (
-    <nav aria-label={tr("Основные разделы")} className="fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+    <nav aria-label={tr("Основные разделы")} className="fixed inset-x-0 bottom-0 z-40 px-3 md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
       <div className="mx-auto grid max-w-md grid-cols-5 gap-1 rounded-3xl border border-border bg-background/80 p-1.5 shadow-2xl backdrop-blur-xl">
         {items.map(({ id, label, icon: Icon }) => {
           const on = active === id;

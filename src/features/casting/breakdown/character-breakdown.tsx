@@ -1,3 +1,4 @@
+import { formatAge } from '@/features/localization/plurals';
 import { t as tr, useLocale } from '@/features/localization/locale';
 import { Button } from '@/components/ui/button';
 import { useState, type DragEvent } from "react";
@@ -44,7 +45,7 @@ function RoleCard({ role, onOpenActor }: { role: CastingRole; onOpenActor: (a: A
         {ranked.slice(0, 6).map(({ a, score }) => (
           <li key={a.id} className="flex items-center gap-2 text-sm">
             <Thumb actor={a} />
-            <Button variant="ghost" className="min-w-0 flex-1 truncate text-left" onClick={() => onOpenActor(a)}>{a.fullName}<span className="block text-[11px] text-muted-foreground">{a.age} {tr("лет ·")}{a.height} {tr("см")}</span></Button>
+            <Button variant="ghost" className="min-w-0 flex-1 truncate text-left" onClick={() => onOpenActor(a)}>{a.fullName}<span className="block text-[11px] text-muted-foreground">{formatAge(a.age)} · {a.height} {tr("см")}</span></Button>
             <span className="w-20"><span className="block h-1.5 overflow-hidden rounded-full bg-muted"><span className={`block h-full ${score >= 75 ? "bg-success" : score >= 45 ? "bg-rating" : "bg-destructive"}`} style={{ width: `${score}%` }} /></span><span className="text-[11px] text-muted-foreground">{score}%</span></span>
             {assigned[a.id] ? <Check className="size-4 text-success" aria-label={tr("Назначен")} /> : <Button variant="ghost" className="icon-button" title={tr("Назначить на роль")} aria-label={`${tr("Назначить ")}${a.fullName}`} onClick={() => assign(role.id, a.id, firstStage)}><UserPlus className="size-4" /></Button>}
           </li>

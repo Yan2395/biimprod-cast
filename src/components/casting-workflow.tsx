@@ -1,3 +1,4 @@
+import { formatAge } from '@/features/localization/plurals';
 import { profileFields } from '@/features/casting/profile-fields';
 import { t as tr, useLocale } from '@/features/localization/locale';
 import { Button } from '@/components/ui/button';
@@ -71,7 +72,7 @@ export function PipelineModal({ onClose, onOpenActor, onAiMatch }: { onClose: ()
           <header className="mb-2 flex items-center justify-between px-1"><span className={`rounded-md border px-2 py-0.5 text-xs font-medium ${TONE_CLASS[st.tone]}`}>{tr(st.label)}</span><span className="text-xs text-muted-foreground">{list.length}</span></header>
           <div className="space-y-2">{list.length === 0 && <p className="px-1 py-4 text-center text-xs text-muted-foreground">{tr("Пусто")}</p>}
             {list.map((a) => <div key={a.id} className="rounded-lg border border-border bg-card p-2">
-              <Button variant="ghost" className="flex w-full items-center gap-2 text-left" onClick={() => onOpenActor(a)}><ActorImage actor={a} className="size-10 shrink-0 rounded-md" /><span className="min-w-0"><strong className="block truncate text-xs">{a.fullName}</strong><span className="text-[11px] text-muted-foreground">{a.age} {tr("лет ·")}{a.location}</span></span></Button>
+              <Button variant="ghost" className="flex w-full items-center gap-2 text-left" onClick={() => onOpenActor(a)}><ActorImage actor={a} className="size-10 shrink-0 rounded-md" /><span className="min-w-0"><strong className="block truncate text-xs">{a.fullName}</strong><span className="text-[11px] text-muted-foreground">{formatAge(a.age)} · {a.location}</span></span></Button>
               <div className="mt-2 flex gap-1"><select aria-label={`${tr("Этап: ")}${a.fullName}`} className="field h-8 text-xs" value={st.id} onChange={(e) => assign(role.id, a.id, e.target.value)}>{stages.map((s) => <option key={s.id} value={s.id}>{tr(s.label)}</option>)}</select><Button variant="ghost" aria-label={tr("Убрать с роли")} title={tr("Убрать с роли")} className="icon-button size-8" onClick={() => assign(role.id, a.id, null)}><Trash2 className="size-3.5" /></Button></div>
             </div>)}
           </div>
@@ -91,7 +92,7 @@ export function CompareModal({ ids, onClose }: { ids: string[]; onClose: () => v
   const best = (vals: number[], v: number) => list.length > 1 && v === Math.max(...vals);
   const stageLabel = (a: ActorProfile) => roles.map((r) => { const s = assignments[r.id]?.[a.id]; const st = stages.find((x) => x.id === s); return st ? `${r.title}: ${st.label}` : null; }).filter(Boolean).join("\n") || "—";
   const rows: { label: string; render: (a: ActorProfile) => React.ReactNode }[] = [
-    { label: tr("Возраст"), render: (a) => `${a.age}${tr(" лет")}` },
+    { label: tr("Возраст"), render: (a) => formatAge(a.age) },
     { label: tr("Рост"), render: (a) => <span className={best(list.map((x) => x.height), a.height) ? "font-semibold text-primary" : ""}>{a.height} {tr("см")}</span> },
     { label: tr("Пол"), render: (a) => tr(GENDER[a.gender] ?? "Другой") },
     { label: tr("Город"), render: (a) => a.location },
@@ -147,7 +148,7 @@ export function AiMatchModal({ initialRoleId, onClose, onOpenActor }: { initialR
         {result.matches.map((m) => { const a = actors.find((x) => x.id === m.actorId); if (!a) return null; const current = roleId ? assignments[roleId]?.[a.id] : undefined; return <article key={m.actorId} className="flex gap-3 rounded-xl border border-border bg-card p-3">
           <Button variant="ghost" onClick={() => onOpenActor(a)}><ActorImage actor={a} className="aspect-[4/5] w-20 shrink-0 rounded-lg" /></Button>
           <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2"><div><strong className="font-display text-sm">{a.fullName}</strong><p className="text-xs text-muted-foreground">{a.age} {tr("лет ·")}{a.height} {tr("см ·")}{a.location}</p></div><span className="rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 font-display text-sm font-semibold text-primary">{m.score}%</span></div>
+            <div className="flex items-start justify-between gap-2"><div><strong className="font-display text-sm">{a.fullName}</strong><p className="text-xs text-muted-foreground">{formatAge(a.age)} · {a.height} {tr("см ·")}{a.location}</p></div><span className="rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 font-display text-sm font-semibold text-primary">{m.score}%</span></div>
             <ul className="mt-2 space-y-1 text-xs">{m.reasons.map((r, i) => <li key={i} className="text-success">✓ <span className="text-foreground">{r}</span></li>)}{m.concerns.map((c, i) => <li key={`c${i}`} className="text-warning">! <span className="text-muted-foreground">{c}</span></li>)}</ul>
             {roleId && <Button variant="ghost" disabled={Boolean(current)} className="secondary-button mt-2 flex items-center gap-2 text-xs" onClick={() => { const first=stages[0];if(first)assign(roleId,a.id,first.id); }}><UserPlus className="size-3.5" />{current ? `${tr("Уже на роли: ")}${stages.find((s) => s.id === current)?.label ?? ""}` : tr("Добавить на роль")}</Button>}
           </div>

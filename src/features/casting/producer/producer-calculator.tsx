@@ -1,4 +1,4 @@
-import { t as tr, useLocale } from '@/features/localization/locale';
+import { t as tr, useLocale, choose } from '@/features/localization/locale';
 import { useState } from "react";
 import { AlertTriangle, Calculator, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export function ProducerBudgetSummary() {
   const restoredActors = useCalc(c => c.budgetActors);
   const budget = calculateBudget(restoredActors ?? actors, plans, settings);
   const missing = budget.rows.filter(row => !hasCost(row)).length;
-  return <section className="balance-card mb-5 p-5"><h2 className="text-sm">{tr("Бюджет актёрского департамента")}</h2><p className="mt-2 break-words text-2xl font-bold tabular-nums">{formatKzt(budget.grand)}</p><p className="mt-2 text-xs opacity-80">{tr("Шорт-лист и пробы · ")}{budget.rows.length} {tr("актёров")}{missing > 0 && `${tr(" · без ставки: ")}${missing}`}</p></section>;
+  return <section className="balance-card mb-5 p-5"><h2 className="text-sm">{tr("Бюджет актёрского департамента")}</h2><p className="mt-2 break-words text-2xl font-bold tabular-nums">{formatKzt(budget.grand)}</p><p className="mt-2 text-xs opacity-80">{tr("Шорт-лист и пробы · ")}{budget.rows.length} {tr("актёров")}{missing > 0 && `${tr(" · без ставки: ")}${missing}`}</p><p className="mt-2 text-xs leading-relaxed opacity-80">{choose('Only actors marked “Shortlisted” or “Audition”: fees, employer taxes, agency commissions, travel, catering and wardrobe; plus project rights buyout and contingency.', 'Только актёры со статусами «В шорт-листе» и «На пробах»: гонорары, налоги сверху, комиссии, логистика, питание и грим/костюм; плюс общий выкуп прав и резерв.', 'Тек «Қысқа тізімде» және «Сынақта» мәртебесіндегі актёрлер: гонорарлар, жұмыс беруші салықтары, комиссиялар, логистика, тамақ және грим/костюм; оған жобаның құқықтарын сатып алу мен резерв қосылады.')}</p></section>;
 }
 
 export function ProducerCalculator() {

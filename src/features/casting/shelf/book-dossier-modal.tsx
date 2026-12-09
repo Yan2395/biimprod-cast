@@ -1,3 +1,4 @@
+import { formatAge } from '@/features/localization/plurals';
 import { t as tr } from '@/features/localization/locale';
 import { choose, useLocale } from '@/features/localization/locale';
 import { ProfileEditor } from '../profile-editor';
@@ -52,7 +53,7 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
                   <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4 md:block">
                     <ActorPhoto src={actor.primaryPhotoUrl} name={actor.fullName} className="aspect-[4/5] w-full rounded-sm md:mx-auto md:max-w-60" />
                     <dl className="grid min-w-0 gap-2 font-sans text-xs md:mt-5 md:grid-cols-2">
-                      {[[tr("Возраст"), `${actor.age}${tr(" лет")}`], [tr("Рост"), `${actor.height}${tr(" см")}`], ...(actor.weight !== undefined ? [[tr("Вес"), `${actor.weight}${tr(" кг")}`]] : []), [tr("Город"), actor.location], ...(!pitching ? [[choose("Actor fees (₸ / shift)","Гонорар актёра (₸ / смена)","Актёр гонорары (₸ / ауысым)"),formatKzt(actor.financials?.dayRate??0)]] : [])].map(([key, value]) => <div key={key} className="min-w-0"><dt className="opacity-60">{key}</dt><dd className="break-words">{value}</dd></div>)}
+                      {[[tr("Возраст"), formatAge(actor.age)], [tr("Рост"), `${actor.height}${tr(" см")}`], ...(actor.weight !== undefined ? [[tr("Вес"), `${actor.weight}${tr(" кг")}`]] : []), [tr("Город"), actor.location], ...(!pitching ? [[choose("Actor fees (₸ / shift)","Гонорар актёра (₸ / смена)","Актёр гонорары (₸ / ауысым)"),formatKzt(actor.financials?.dayRate??0)]] : [])].map(([key, value]) => <div key={key} className="min-w-0"><dt className="opacity-60">{key}</dt><dd className="break-words">{value}</dd></div>)}
                     </dl>
                   </div>
                   {!pitching && <details className="mt-4"><summary className="cursor-pointer text-xs">{tr("Изменить фотографию")}</summary><div className="mt-3"><PhotoField lang={lang} value={actor.primaryPhotoUrl} onChange={primaryPhotoUrl => updateActor(actor.id, { primaryPhotoUrl })} /></div></details>}
