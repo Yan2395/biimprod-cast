@@ -1,3 +1,4 @@
+import { profileFields } from '@/features/casting/profile-fields';
 import { t as tr, useLocale } from '@/features/localization/locale';
 import { Button } from '@/components/ui/button';
 import { useState } from "react";
@@ -15,7 +16,7 @@ function StageEditor({ onDone }: { onDone: () => void }) {
   useLocale();
   const { stages, setStages } = useCastingStore();
   const [draft, setDraft] = useState<PipelineStage[]>(stages);
-  const move = (i: number, d: number) => setDraft((s) => { const n = [...s]; const j = i + d; if (j < 0 || j >= n.length) return s; [n[i], n[j]] = [n[j]!, n[i]!]; return n; });
+  const move = (i: number, d: number) => setDraft((s) => { const n = [...s]; const j = i + d; if (j < 0 || j >= n.length) return s; const a=n[i],b=n[j];if(!a||!b)return s;[n[i],n[j]]=[b,a]; return n; });
   return <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-4">
     <p className="text-sm text-muted-foreground">{tr("Настройте этапы воронки. Кандидаты с удалённого этапа переедут на первый.")}</p>
     {draft.map((st, i) => <div key={st.id} className="flex items-center gap-2">
@@ -61,7 +62,7 @@ export function PipelineModal({ onClose, onOpenActor, onAiMatch }: { onClose: ()
         </div>
         <div className="flex flex-col gap-2 md:w-48">
           <Button variant="ghost" className="primary-button flex items-center justify-center gap-2" onClick={() => onAiMatch(role.id)}><Sparkles className="size-4" />{tr("AI-подбор")}</Button>
-          <select aria-label={tr("Добавить кандидата")} className="field" value={adding} onChange={(e) => { if (e.target.value) { assign(role.id, e.target.value, stages[0]!.id); setAdding(""); } }}><option value="">{tr("+ Добавить кандидата")}</option>{unassigned.map((a) => <option key={a.id} value={a.id}>{a.fullName}</option>)}</select>
+          <select aria-label={tr("Добавить кандидата")} className="field" value={adding} onChange={(e) => { if (e.target.value) { const first=stages[0];if(first)assign(role.id, e.target.value, first.id); setAdding(""); } }}><option value="">{tr("+ Добавить кандидата")}</option>{unassigned.map((a) => <option key={a.id} value={a.id}>{a.fullName}</option>)}</select>
           <Button variant="ghost" className="secondary-button flex items-center justify-center gap-2 text-destructive" onClick={() => { if (confirm(`${tr("Удалить роль «")}${role.title}»?`)) { removeRole(role.id); setRoleId(roles.find((r) => r.id !== role.id)?.id ?? ""); } }}><Trash2 className="size-4" />{tr("Удалить роль")}</Button>
         </div>
       </div>
@@ -84,20 +85,22 @@ export function CompareModal({ ids, onClose }: { ids: string[]; onClose: () => v
   useLocale();
   const { actors, roles, stages, assignments, updateActor, toggleSelected } = useCastingStore();
   const list = actors.filter((a) => ids.includes(a.id)).slice(0, 4);
-  const customKeys = [...new Set(list.flatMap((a) => Object.keys(a.customFields)))];
+  const pitching = useCastingStore(s=>s.pitchingMode);
+  const cleanFields = new Map(list.map(a=>[a.id, Object.fromEntries(profileFields(a.customFields,pitching))]));
+  const customKeys = [...new Set([...cleanFields.values()].flatMap(a=>Object.keys(a)))];
   const best = (vals: number[], v: number) => list.length > 1 && v === Math.max(...vals);
   const stageLabel = (a: ActorProfile) => roles.map((r) => { const s = assignments[r.id]?.[a.id]; const st = stages.find((x) => x.id === s); return st ? `${r.title}: ${st.label}` : null; }).filter(Boolean).join("\n") || "—";
   const rows: { label: string; render: (a: ActorProfile) => React.ReactNode }[] = [
     { label: tr("Возраст"), render: (a) => `${a.age}${tr(" лет")}` },
     { label: tr("Рост"), render: (a) => <span className={best(list.map((x) => x.height), a.height) ? "font-semibold text-primary" : ""}>{a.height} {tr("см")}</span> },
-    { label: tr("Пол"), render: (a) => GENDER[a.gender] },
+    { label: tr("Пол"), render: (a) => tr(GENDER[a.gender] ?? "Другой") },
     { label: tr("Город"), render: (a) => a.location },
     { label: tr("Рейтинг"), render: (a) => <span className={`flex items-center gap-1 text-rating ${best(list.map((x) => x.rating), a.rating) ? "font-semibold" : ""}`}><Star className="size-3.5 fill-current" />{a.rating.toFixed(1)}</span> },
-    { label: tr("Статус"), render: (a) => STATUS_LABELS[a.status] },
+    { label: tr("Статус"), render: (a) => tr(STATUS_LABELS[a.status]) },
     { label: tr("Этапы по ролям"), render: (a) => <span className="whitespace-pre-line text-xs">{stageLabel(a)}</span> },
     { label: tr("Видеовизитка"), render: (a) => a.videoShowreelUrl ? <a className="text-primary" href={a.videoShowreelUrl} target="_blank" rel="noreferrer">{tr("Смотреть")}</a> : "—" },
     { label: tr("Опыт"), render: (a) => <span className="text-xs">{a.experienceText || "—"}</span> },
-    ...customKeys.map((k) => ({ label: k, render: (a: ActorProfile) => a.customFields[k] || "—" })),
+    ...customKeys.map((k) => ({ label: k, render: (a: ActorProfile) => cleanFields.get(a.id)?.[k] || "—" })),
     { label: tr("Заметки"), render: (a) => <textarea className="field min-h-24 text-xs" value={a.directorNotes} maxLength={3000} onChange={(e) => updateActor(a.id, { directorNotes: e.target.value })} aria-label={`${tr("Заметки: ")}${a.fullName}`} /> },
   ];
   return <Modal title={`${tr("Сравнение кандидатов (")}${list.length})`} onClose={onClose} wide>
@@ -122,7 +125,7 @@ export function AiMatchModal({ initialRoleId, onClose, onOpenActor }: { initialR
     setBusy(true); setResult(null);
     try {
       const payload = actors.slice(0, 150).map((a) => ({ id: a.id, fullName: a.fullName, gender: a.gender, age: a.age, height: a.height, location: a.location, experience: (a.experienceText ?? "").slice(0, 2000), notes: a.directorNotes.slice(0, 2000), rating: a.rating, extra: Object.entries(a.customFields).map(([k, v]) => `${k}: ${v}`).join("; ").slice(0, 2000) }));
-      setResult(await runMatch({ data: { roleDescription: text, actors: payload } }));
+      setResult(await runMatch({ data: { roleDescription: text, actors: payload, language: useLocale.getState().lang } }));
     } catch { setResult({ matches: [], summary: "", error: tr("Не удалось выполнить подбор. Проверьте описание и попробуйте снова.") }); }
     finally { setBusy(false); }
   };
@@ -137,7 +140,7 @@ export function AiMatchModal({ initialRoleId, onClose, onOpenActor }: { initialR
     <div className="bg-workspace p-5">
       {busy && <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted/40" />)}</div>}
       {!busy && !result && <div className="grid min-h-80 place-items-center text-center text-sm text-muted-foreground">{tr("Опишите роль — здесь появятся подходящие кандидаты")}<br />{tr("с объяснением совпадений")}</div>}
-      {result?.error && <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">{result.error}</p>}
+      {result?.error && <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">{tr(result.error)}</p>}
       {result && !result.error && <div className="space-y-3">
         {result.summary && <p className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm">{result.summary}</p>}
         {result.matches.length === 0 && <p className="text-sm text-muted-foreground">{tr("Подходящих кандидатов не найдено.")}</p>}
@@ -146,7 +149,7 @@ export function AiMatchModal({ initialRoleId, onClose, onOpenActor }: { initialR
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2"><div><strong className="font-display text-sm">{a.fullName}</strong><p className="text-xs text-muted-foreground">{a.age} {tr("лет ·")}{a.height} {tr("см ·")}{a.location}</p></div><span className="rounded-lg border border-primary/40 bg-primary/15 px-2 py-1 font-display text-sm font-semibold text-primary">{m.score}%</span></div>
             <ul className="mt-2 space-y-1 text-xs">{m.reasons.map((r, i) => <li key={i} className="text-success">✓ <span className="text-foreground">{r}</span></li>)}{m.concerns.map((c, i) => <li key={`c${i}`} className="text-warning">! <span className="text-muted-foreground">{c}</span></li>)}</ul>
-            {roleId && <Button variant="ghost" disabled={Boolean(current)} className="secondary-button mt-2 flex items-center gap-2 text-xs" onClick={() => assign(roleId, a.id, stages[0]!.id)}><UserPlus className="size-3.5" />{current ? `${tr("Уже на роли: ")}${stages.find((s) => s.id === current)?.label ?? ""}` : tr("Добавить на роль")}</Button>}
+            {roleId && <Button variant="ghost" disabled={Boolean(current)} className="secondary-button mt-2 flex items-center gap-2 text-xs" onClick={() => { const first=stages[0];if(first)assign(roleId,a.id,first.id); }}><UserPlus className="size-3.5" />{current ? `${tr("Уже на роли: ")}${stages.find((s) => s.id === current)?.label ?? ""}` : tr("Добавить на роль")}</Button>}
           </div>
         </article>; })}
       </div>}

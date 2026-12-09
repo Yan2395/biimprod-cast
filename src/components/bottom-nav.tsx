@@ -21,12 +21,12 @@ export function BottomNav({ active, badge, onSelect }: { active: NavSection; bad
           const on = active === id;
           return (
             <Button variant="ghost" key={id} onClick={() => onSelect(id)} aria-current={on ? "page" : undefined}
-              className={`relative flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-medium transition ${on ? "bg-primary/15 text-primary shadow-glow" : "text-muted-foreground hover:text-foreground"}`}>
+              className={`relative flex h-auto min-h-16 min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-medium transition ${on ? "bg-primary/15 text-primary shadow-glow" : "text-muted-foreground hover:text-foreground"}`}>
               <span className="relative">
                 <Icon className="size-5" />
                 {id === "shortlist" && badge > 0 && <span className="absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] leading-4 text-primary-foreground">{badge}</span>}
               </span>
-              <span className="w-full truncate text-center">{tr(label)}</span>
+              <span className="w-full whitespace-normal text-center text-[9px] leading-3">{tr(label)}</span>
             </Button>
           );
         })}

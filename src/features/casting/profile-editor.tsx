@@ -24,8 +24,8 @@ export function ProfileEditor({ actor, onDone }: { actor: ActorProfile; onDone: 
  const patch = (key:keyof IntakeForm,value:string|boolean)=>setDraft(s=>({...s,[key]:value}));
  const save = () => {
   const numeric = (value:string)=>value === '' || (Number.isFinite(Number(value.replace(',','.'))) && Number(value.replace(',','.')) >= 0);
-  if (!z.string().trim().min(1).max(150).safeParse(draft.legalName).success || !['height','weight','dayRate','playableAgeMin','playableAgeMax'].every(key=>numeric(String(draft[key as keyof IntakeForm]))) || !isPhotoValue(draft.primaryPhotoUrl) || !validAtlas(draft.mimicryAtlas)) { setError(choose('Check the name, numbers and photos.','Проверьте имя, числа и фотографии.','Атын, сандарды және фотосуреттерді тексеріңіз.')); return; }
-  const record = toRecord(draft); const parsed = rowsToActors([record],autoMapColumns(Object.keys(record)))[0]; if (!parsed) return;
+  if (!z.string().trim().min(1).max(150).safeParse(draft.legalName).success || !['height','weight','dayRate','playableAgeMin','playableAgeMax'].every(key=>numeric(String(draft[key as keyof IntakeForm]))) || (draft.primaryPhotoUrl !== actor.primaryPhotoUrl && !isPhotoValue(draft.primaryPhotoUrl)) || !validAtlas(draft.mimicryAtlas)) { setError(choose('Check the name, numbers and photos.','Проверьте имя, числа и фотографии.','Атын, сандарды және фотосуреттерді тексеріңіз.')); return; }
+  const record = toRecord(draft); for(const key of ["submittedAt","signed","consent","intimacyBoundary"]) delete record[key]; const parsed = rowsToActors([record],autoMapColumns(Object.keys(record)))[0]; if (!parsed) return;
   const customFields = {...Object.fromEntries(Object.entries(actor.customFields).map(([key,value])=>[fieldLabel(key),value])),...parsed.customFields};
   // Core fields stay in their typed locations, rather than duplicated in extra fields.
   for (const key of ['fullName','heightCm','weightKg','city','primaryPhotoUrl','dayRate','mimicryAtlas','phone']) delete customFields[fieldLabel(key)];

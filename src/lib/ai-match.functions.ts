@@ -15,6 +15,7 @@ const actorSchema = z.object({
 });
 
 const inputSchema = z.object({
+  language: z.enum(["en","ru","kk"]).default("ru"),
   roleDescription: z.string().trim().min(10).max(4000),
   actors: z.array(actorSchema).min(1).max(150),
 });
@@ -60,7 +61,7 @@ export const matchActorsToRole = createServerFn({ method: "POST" })
     const system =
       "Ты — опытный кастинг-директор. Оцени, насколько каждый актёр подходит под описание роли, опираясь ТОЛЬКО на данные профиля. " +
       "Верни до 8 лучших кандидатов, отсортированных по убыванию score (0–100). Для каждого дай 2–4 коротких причины совпадения и 0–3 момента, которые стоит проверить на пробах. " +
-      "Не выдумывай факты. summary — 1–2 предложения об общей картине. Пиши только на русском языке. actorId копируй точно из входных данных.";
+      "Не выдумывай факты. summary — 1–2 предложения об общей картине. actorId копируй точно из входных данных." + ` Write summary, reasons and concerns only in ${{en:"English",ru:"Russian",kk:"Kazakh"}[data.language]}.`;
     const user = `ОПИСАНИЕ РОЛИ:\n${data.roleDescription}\n\nАКТЁРЫ (JSON):\n${JSON.stringify(data.actors)}`;
 
     let response: Response;

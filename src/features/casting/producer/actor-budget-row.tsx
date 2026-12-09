@@ -33,7 +33,7 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
       <div className="col-span-2 sm:col-span-3">
         <div role="radiogroup" aria-label={`${tr("Источник стоимости: ")}${a.fullName}`} className="pill-tabs text-xs">
-          {([["profile", tr("Из анкеты")], ["rate", tr("Своя ставка")], ["fixed", tr("Фикс за проект")]] as const).map(([mode, label]) => <Button key={mode} type="button" role="radio" aria-checked={plan.costMode === mode} variant="ghost" className={`pill-tab whitespace-normal ${plan.costMode === mode ? "pill-tab-active" : ""}`} onClick={() => setPlan(a.id, { costMode: mode, ...(mode === "rate" && !plan.manualRate ? { manualRate: finance.dayRate } : {}) })}>{tr(label)}</Button>)}
+          {([["profile", tr("Из анкеты")], ["rate", tr("Своя ставка")], ["fixed", tr("Фикс за проект")]] as const).map(([mode, label]) => <Button key={mode} type="button" role="radio" aria-checked={plan.costMode === mode} variant="ghost" className={`pill-tab h-auto min-h-12 min-w-0 whitespace-normal text-xs ${plan.costMode === mode ? "pill-tab-active" : ""}`} onClick={() => setPlan(a.id, { costMode: mode, ...(mode === "rate" && !plan.manualRate ? { manualRate: finance.dayRate } : {}) })}>{tr(label)}</Button>)}
         </div>
         {plan.costMode !== "profile" && <p className="mt-2 text-xs text-muted-foreground">{tr("Вручную · в анкете:")}{formatKzt(finance.dayRate)}{tr("/смена")}</p>}
       </div>

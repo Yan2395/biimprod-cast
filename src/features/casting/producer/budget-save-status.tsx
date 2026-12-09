@@ -8,7 +8,7 @@ export function BudgetSaveStatus() {
   const { userId, status, message, retry, signOut } = useBudgetCloud();
   return <div className="flex max-w-full flex-wrap items-center gap-2 text-xs text-muted-foreground">
     <span role="status" className="flex items-center gap-1.5">{status === "saving" || status === "loading" ? <LoaderCircle className="size-3.5 animate-spin" /> : <Cloud className="size-3.5" />}
-      {status === "local" ? tr("Черновик на устройстве") : status === "loading" ? tr("Загрузка бюджета…") : status === "saving" ? tr("Сохранение…") : status === "saved" ? tr("Сохранено в аккаунте") : message}
+      {status === "local" ? tr("Черновик на устройстве") : status === "loading" ? tr("Загрузка бюджета…") : status === "saving" ? tr("Сохранение…") : status === "saved" ? tr("Сохранено в аккаунте") : tr(message)}
     </span>
     {!userId ? <Button variant="outline" size="sm" asChild><Link to="/auth">{tr("Войти и сохранить")}</Link></Button> : <>
       {(status === "error" || status === "conflict") && <Button size="sm" variant="outline" onClick={retry}><RefreshCw />{status === "conflict" ? tr("Загрузить из аккаунта") : tr("Повторить")}</Button>}

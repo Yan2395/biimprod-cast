@@ -13,6 +13,7 @@ import { ActorPhoto } from '../actor-photo';
 import { profileFields } from '../profile-fields';
 import { LogisticsPanel } from '../logistics/logistics-panel';
 import { useCastingStore } from '../store';
+import { formatKzt } from "../matching";
 import { STATUS_LABELS, type ActorProfile } from '../types';
 
 export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onClose: () => void }) {
@@ -50,12 +51,12 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
                 <section className="paper-page min-w-0 p-4 md:p-6">
                   <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4 md:block">
                     <ActorPhoto src={actor.primaryPhotoUrl} name={actor.fullName} className="aspect-[4/5] w-full rounded-sm md:mx-auto md:max-w-60" />
-                    <dl className="grid min-w-0 gap-2 font-typewriter text-xs md:mt-5 md:grid-cols-2">
-                      {[[tr("Возраст"), `${actor.age}${tr(" лет")}`], [tr("Рост"), `${actor.height}${tr(" см")}`], ...(actor.weight !== undefined ? [[tr("Вес"), `${actor.weight}${tr(" кг")}`]] : []), [tr("Город"), actor.location]].map(([key, value]) => <div key={key} className="min-w-0"><dt className="opacity-60">{key}</dt><dd className="break-words">{value}</dd></div>)}
+                    <dl className="grid min-w-0 gap-2 font-sans text-xs md:mt-5 md:grid-cols-2">
+                      {[[tr("Возраст"), `${actor.age}${tr(" лет")}`], [tr("Рост"), `${actor.height}${tr(" см")}`], ...(actor.weight !== undefined ? [[tr("Вес"), `${actor.weight}${tr(" кг")}`]] : []), [tr("Город"), actor.location], ...(!pitching ? [[choose("Actor fees (₸ / shift)","Гонорар актёра (₸ / смена)","Актёр гонорары (₸ / ауысым)"),formatKzt(actor.financials?.dayRate??0)]] : [])].map(([key, value]) => <div key={key} className="min-w-0"><dt className="opacity-60">{key}</dt><dd className="break-words">{value}</dd></div>)}
                     </dl>
                   </div>
                   {!pitching && <details className="mt-4"><summary className="cursor-pointer text-xs">{tr("Изменить фотографию")}</summary><div className="mt-3"><PhotoField lang={lang} value={actor.primaryPhotoUrl} onChange={primaryPhotoUrl => updateActor(actor.id, { primaryPhotoUrl })} /></div></details>}
-                  {actor.videoShowreelUrl && <div className="mt-5"><IntakeQr url={actor.videoShowreelUrl} label={tr("Видеовизитка")} /><Button asChild variant="link"><a href={actor.videoShowreelUrl} target="_blank" rel="noreferrer">{tr("Видеовизитка")}</a></Button></div>}
+                  {actor.videoShowreelUrl && <div className="mt-5"><IntakeQr url={actor.videoShowreelUrl} label="" /><Button asChild variant="link"><a href={actor.videoShowreelUrl} target="_blank" rel="noreferrer">{tr("Видеовизитка")}</a></Button></div>}
                 </section>
                 <section className="paper-page min-w-0 space-y-4 border-t border-paper-ink/20 p-4 md:border-l md:border-t-0 md:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -64,7 +65,7 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
                   </div>
                   {actor.experienceText && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{actor.experienceText}</p>}
                   <MimicryAtlas value={JSON.stringify(actor.mimicryAtlas??[])}/><dl className="grid min-w-0 grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] gap-x-3 gap-y-2 text-xs">{profileFields(actor.customFields, pitching).map(([key,value]) => <div key={key} className="contents"><dt className="break-words opacity-60">{key}</dt><dd className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{value}</dd></div>)}</dl>
-                  {!pitching && <label className="block"><span className="field-label">{tr("Заметки режиссёра")}</span><textarea value={actor.directorNotes} maxLength={2000} onChange={e => updateActor(actor.id, { directorNotes: e.target.value })} rows={4} className="w-full rounded border border-paper-ink/20 bg-paper p-2 font-typewriter text-sm" /></label>}
+                  {!pitching && <label className="block"><span className="field-label">{tr("Заметки режиссёра")}</span><textarea value={actor.directorNotes} maxLength={2000} onChange={e => updateActor(actor.id, { directorNotes: e.target.value })} rows={4} className="w-full rounded border border-paper-ink/20 bg-paper p-2 font-sans text-sm" /></label>}
                   <details className="border-t border-paper-ink/20 pt-3"><summary className="cursor-pointer text-xs">{tr("Логистика и финансы")}</summary><div className="mt-3"><LogisticsPanel actor={actor} paper /></div></details>
                   {!pitching && <div className="flex flex-wrap gap-2">
                     {actor.contacts.phone && <Button asChild variant="outline" size="sm"><a href={`tel:${actor.contacts.phone.replace(/[^\d+]/g,'')}`}><Phone />{tr("Позвонить")}</a></Button>}
