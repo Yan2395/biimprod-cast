@@ -28,3 +28,4 @@
 - Count-dependent candidate and age labels use the shared localization plural helpers so Russian endings stay consistent across actor views.
 - Screenplay file extraction, validated AI results and scene-based shift proposals live in dedicated feature modules; authenticated screenplay analysis uses the Gateway SDK without modifying actor matching.
 - Scene references are namespaced by import; budget plans preserve scene provenance and user-entered productivity, while only explicit confirmation changes paid shifts.
+- Shared casting dialogs use a dedicated Radix-based module so keyboard dismissal, focus trapping and background scroll locking are consistent without importing the dashboard.

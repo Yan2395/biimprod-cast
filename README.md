@@ -1,10 +1,10 @@
-# Casting Director 
+# Ayanex
 
-All interface in Russian language
+Actor profiles, casting workflows and producer budgets in Kazakhstani tenge. Interface available in English, Russian and Kazakh; project names remain customizable.
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://biimprod-cast.lovable.app
+**Live app**: https://ayanex.lovable.app
 
 ## Build with Lovable
 

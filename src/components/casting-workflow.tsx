@@ -11,7 +11,8 @@ import { matchActorsToRole, type AiMatchResult } from "@/lib/ai-match.functions"
 import { useCastingStore } from "@/features/casting/store";
 import { TONE_CLASS, TONE_LABELS, newId, type PipelineStage } from "@/features/casting/pipeline";
 import { STATUS_LABELS, type ActorProfile } from "@/features/casting/types";
-import { ActorImage, Modal } from "./casting-dashboard";
+import { ActorImage } from "./casting-dashboard";
+import { Modal } from "./casting-modal";
 
 const GENDER: Record<string, string> = { male: "Мужской", female: "Женский", other: "Другой" };
 

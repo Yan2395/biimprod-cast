@@ -3,7 +3,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { Link } from '@tanstack/react-router';
 import { FileUp, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/casting-dashboard';
+import { Modal } from '@/components/casting-modal';
 import { useLocale } from '@/features/localization/locale';
 import { useBudgetCloud } from '../producer/budget-context';
 import { useCastingStore } from '../store';
