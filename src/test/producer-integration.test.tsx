@@ -15,6 +15,7 @@ describe("Producer link to actor database", () => {
     useCalc.setState({ settings: defaults, plans: {} });
     render(<BudgetCloudContext.Provider value={{ userId: "test", status: "saved", message: "", retry: () => {}, signOut: async () => {} }}><ProducerBudgetSummary /><ProducerCalculator /></BudgetCloudContext.Provider>);
     const row = screen.getByRole("article", { name: `Смета: ${actor.fullName}` });
+    fireEvent.click(within(row).getByRole('button', { name: `Детали расчёта: ${actor.fullName}` }));
     fireEvent.change(within(row).getByLabelText("Ставка за смену, ₸"), { target: { value: "12500,75" } });
     fireEvent.change(within(row).getByLabelText("Дневные смены (12 ч)"), { target: { value: "12" } });
     expect(useCastingStore.getState().actors[0]?.financials?.dayRate).toBe(12500.75);

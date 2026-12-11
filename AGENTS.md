@@ -29,3 +29,5 @@
 - Screenplay file extraction, validated AI results and scene-based shift proposals live in dedicated feature modules; authenticated screenplay analysis uses the Gateway SDK without modifying actor matching.
 - Scene references are namespaced by import; budget plans preserve scene provenance and user-entered productivity, while only explicit confirmation changes paid shifts.
 - Shared casting dialogs use a dedicated Radix-based module so keyboard dismissal, focus trapping and background scroll locking are consistent without importing the dashboard.
+- Producer budget settings use a shared accordion module in both calculation views, and actor rows reveal their existing inputs without changing formulas or persisted data; this keeps editing consistent and the summary scannable.
+- The application monogram is a client-safe vector component separate from editable project identity so branding never overwrites user project names.
