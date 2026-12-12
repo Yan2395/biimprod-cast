@@ -9,6 +9,26 @@ import { BudgetCloudContext } from "@/features/casting/producer/budget-context";
 const initial = useCastingStore.getState();
 afterEach(() => { cleanup(); useCastingStore.setState(initial); useCalc.setState({ settings: defaults, plans: {} }); localStorage.clear(); });
 describe("Producer link to actor database", () => {
+  it('keeps plans unchanged on disclosure and shares settings between calculation views', () => {
+    const actor = initial.actors[0]; if (!actor) throw new Error('Fixture missing');
+    useCastingStore.setState({ actors: [{ ...actor, status: 'shortlist', financials: { dayRate: 1000, overtimeHourlyRate: 0, taxStatus: 'self_employed', buyoutRights: '' } }] });
+    useCalc.setState({ budgetActors: null, settings: { ...defaults, agencyPct: 0, catering: 0, wardrobe: 0, contingencyPct: 0 }, plans: { [actor.id]: { shifts: 2, nightShifts: 1, overtimeHours: 0, prepDays: 0, expeditionDays: 0, costMode: 'profile', manualRate: 0, manualFee: 0 } } });
+    render(<BudgetCloudContext.Provider value={{ userId: 'test', status: 'saved', message: '', retry: () => {}, signOut: async () => {} }}><ProducerCalculator /></BudgetCloudContext.Provider>);
+    const plansBefore = JSON.stringify(useCalc.getState().plans);
+    const toggle = screen.getByRole('button', { name: `Детали расчёта: ${actor.fullName}` });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    expect(JSON.stringify(useCalc.getState().plans)).toBe(plansBefore);
+    fireEvent.click(screen.getByRole('button', { name: 'Смены и площадка' }));
+    fireEvent.change(screen.getByLabelText('Коэф. ночной смены'), { target: { value: '2' } });
+    expect(calculateBudget(useCastingStore.getState().actors, useCalc.getState().plans, useCalc.getState().settings).grand).toBe(4000);
+    fireEvent.click(screen.getByRole('tab', { name: 'Исполнительный · Бюджет' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Права, агентство и резерв' }));
+    fireEvent.change(screen.getByLabelText('Выкуп прав, ₸'), { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Линейный · Смета' }));
+    expect(calculateBudget(useCastingStore.getState().actors, useCalc.getState().plans, useCalc.getState().settings).grand).toBe(4500);
+    expect(useCalc.getState().settings.buyout).toBe(500);
+  });
   it("edits actor rates and plans, persists them and changes both budgets", () => {
     const actor = initial.actors[0]; if (!actor) throw new Error("Fixture missing");
     useCastingStore.setState({ actors: [{ ...actor, status: "shortlist" }] });

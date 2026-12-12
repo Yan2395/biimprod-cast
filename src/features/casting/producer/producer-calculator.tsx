@@ -4,7 +4,6 @@ import { AlertTriangle, Calculator, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCastingStore } from "../store";
 import { formatKzt } from "../matching";
-import { ProducerNumberField as Num } from "./number-field";
 import { useCalc } from "./calculator-store";
 import { calculateBudget } from "./calculations";
 import { ActorBudgetRow } from "./actor-budget-row";

@@ -32,7 +32,7 @@ export function ActorBudgetRow({ row }: { row: ReturnType<typeof calculateBudget
   return <article aria-label={`${tr("Смета: ")}${a.fullName}`} className="rounded-lg border border-border bg-card">
     <Button variant="ghost" aria-expanded={expanded} aria-controls={detailsId} aria-label={`${choose('Calculation details', 'Детали расчёта', 'Есеп мәліметтері')}: ${a.fullName}`} onClick={() => setExpanded(!expanded)} className="grid h-auto min-h-24 w-full grid-cols-[minmax(0,1fr)_auto] gap-3 whitespace-normal rounded-lg p-4 text-left hover:bg-muted/40">
       <span className="flex min-w-0 items-center gap-3">
-        <ActorPhoto src={a.primaryPhotoUrl} name={a.fullName} className="hidden h-20 w-16 shrink-0 rounded-sm sm:block" />
+        <ActorPhoto src={a.primaryPhotoUrl} name={a.fullName} className="h-20 w-16 shrink-0 rounded-sm" />
         <span className="min-w-0"><strong className="block break-words text-sm font-semibold leading-relaxed">{a.fullName}</strong><span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{tr(STATUS_LABELS[a.status])} · {tr(TAX_LABELS[finance.taxStatus])}</span></span>
       </span>
       <ChevronDown className={`size-4 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`} />
