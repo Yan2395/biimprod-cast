@@ -6,7 +6,8 @@ import { MimicryAtlas } from '@/features/intake/mimicry-atlas';
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, MessageCircle, Phone, Send, Star, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Phone, Send, Star, X } from 'lucide-react';
+import { ActorSocialLinks } from '../social-links';
 import { Button } from '@/components/ui/button';
 import { IntakeQr } from '@/components/intake-qr';
 import { PhotoField } from '@/features/intake/photo-field';
@@ -71,7 +72,7 @@ export function BookDossierModal({ actor, onClose }: { actor: ActorProfile; onCl
                   {!pitching && <div className="flex flex-wrap gap-2">
                     {actor.contacts.phone && <Button asChild variant="outline" size="sm"><a href={`tel:${actor.contacts.phone.replace(/[^\d+]/g,'')}`}><Phone />{tr("Позвонить")}</a></Button>}
                     {actor.contacts.telegram && <Button asChild variant="outline" size="sm"><a href={`https://t.me/${encodeURIComponent(actor.contacts.telegram.replace(/^@/,''))}`} target="_blank" rel="noreferrer"><Send />Telegram</a></Button>}
-                    {actor.contacts.whatsapp && <Button asChild variant="outline" size="sm"><a href={`https://wa.me/${actor.contacts.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a></Button>}
+                    <ActorSocialLinks actor={actor} />
                   </div>}
                 </section>
               </> : <section className="paper-page col-span-full grid gap-4 p-4 md:grid-cols-2 md:p-6">{photos.slice(currentPage * 2 - 1, currentPage * 2 + 1).map((src, index) => <ActorPhoto key={`${index}-${src}`} src={src} name={`${actor.fullName}${tr(", фото ")}${currentPage * 2 + index}`} className="mx-auto aspect-[4/5] w-full max-w-80 rounded-sm" />)}</section>}
