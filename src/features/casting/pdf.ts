@@ -2,6 +2,8 @@ import { formatAge } from '@/features/localization/plurals';
 import { t } from '@/features/localization/locale';
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
+import { appendBudgetPages } from "./pdf-budget-page";
+import type { BudgetReport } from "./producer/budget-report";
 import type { ActorProfile, PdfExportConfig } from "./types";
 
 async function imageData(url: string): Promise<string | null> {
@@ -22,7 +24,7 @@ async function fontBase64(url: string) {
   return btoa(binary);
 }
 
-export async function exportCastingPdf(actors: ActorProfile[], config: PdfExportConfig) {
+export async function exportCastingPdf(actors: ActorProfile[], config: PdfExportConfig, budgetReport?: BudgetReport) {
   if (!actors.length) throw new Error("Сначала выберите хотя бы одного актёра.");
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const [regularFont, boldFont] = await Promise.all([fontBase64("/fonts/DejaVuSans.ttf"), fontBase64("/fonts/DejaVuSans-Bold.ttf")]);
@@ -52,5 +54,6 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
       }
     }
   }
+  if (budgetReport) appendBudgetPages(pdf, config, budgetReport);
   pdf.save(`${(config.projectTitle || "кастинг").replace(/\s+/g, "-").toLowerCase()}.pdf`);
 }

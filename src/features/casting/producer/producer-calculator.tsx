@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useCastingStore } from "../store";
 import { formatKzt } from "../matching";
 import { useCalc } from "./calculator-store";
-import { calculateBudget } from "./calculations";
+import type { calculateBudget } from "./calculations";
+import { useProducerBudget } from "./use-producer-budget";
 import { ActorBudgetRow } from "./actor-budget-row";
 import { BudgetSaveStatus } from "./budget-save-status";
 import { useBudgetCloud } from "./budget-context";
@@ -16,24 +17,21 @@ const hasCost = (row: ReturnType<typeof calculateBudget>["rows"][number]) => row
 
 export function ProducerBudgetSummary() {
   useLocale();
-  const actors = useCastingStore(s => s.actors);
-  const settings = useCalc(s => s.settings); const plans = useCalc(s => s.plans);
-  const restoredActors = useCalc(c => c.budgetActors);
-  const budget = calculateBudget(restoredActors ?? actors, plans, settings);
+  const budget = useProducerBudget();
   const missing = budget.rows.filter(row => !hasCost(row)).length;
   return <section className="balance-card mb-5 p-5"><h2 className="text-sm">{tr("Бюджет актёрского департамента")}</h2><p className="mt-2 break-words text-2xl font-bold tabular-nums">{formatKzt(budget.grand)}</p><p className="mt-2 text-xs opacity-80">{tr("Шорт-лист и пробы · ")}{budget.rows.length} {tr("актёров")}{missing > 0 && `${tr(" · без ставки: ")}${missing}`}</p><p className="mt-2 text-xs leading-relaxed opacity-80">{choose('Only actors marked “Shortlisted” or “Audition”: fees, employer taxes, agency commissions, travel, catering and wardrobe; plus project rights buyout and contingency.', 'Только актёры со статусами «В шорт-листе» и «На пробах»: гонорары, налоги сверху, комиссии, логистика, питание и грим/костюм; плюс общий выкуп прав и резерв.', 'Тек «Қысқа тізімде» және «Сынақта» мәртебесіндегі актёрлер: гонорарлар, жұмыс беруші салықтары, комиссиялар, логистика, тамақ және грим/костюм; оған жобаның құқықтарын сатып алу мен резерв қосылады.')}</p></section>;
 }
 
 export function ProducerCalculator() {
   useLocale();
-  const actors = useCastingStore(s => s.actors); const sourceName = useCastingStore(s => s.sourceName);
-  const { settings: s, plans } = useCalc();
+  const sourceName = useCastingStore(s => s.sourceName);
+  const { settings: s } = useCalc();
   const [tab, setTab] = useState<"lp" | "ep" | "bi">("lp");
   const [search, setSearch] = useState("");
-  const restoredActors = useCalc(c => c.budgetActors); const restoredSource = useCalc(c => c.budgetSource);
+  const restoredSource = useCalc(c => c.budgetSource);
   const cloud = useBudgetCloud();
   const locked = cloud.status === "loading" || cloud.status === "error" || cloud.status === "conflict";
-  const budget = calculateBudget(restoredActors ?? actors, plans, s);
+  const budget = useProducerBudget();
   const rows = budget.rows.filter(row => row.a.fullName.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
   const missing = budget.rows.filter(row => !hasCost(row)).length;
   const balance = s.productionBudget - budget.grand;

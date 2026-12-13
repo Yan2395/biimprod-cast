@@ -32,3 +32,6 @@
 - Producer budget settings use a shared accordion module in both calculation views, and actor rows reveal their existing inputs without changing formulas or persisted data; this keeps editing consistent and the summary scannable.
 - The application monogram is a client-safe vector component separate from editable project identity so branding never overwrites user project names.
 - Social profile actions resolve existing readable or raw contact fields in a dedicated module and validate destination hosts; this preserves actor data and prevents unsafe or empty links.
+
+- Calculator, summary and optional PDF attachment consume one cached producer aggregate; report and PDF modules only format its ready values so exports cannot invent financial formulas.
+- Budget PDF pages and preview share block pagination; the attachment is opt-in per export dialog and the original actor-page renderer remains unchanged.
