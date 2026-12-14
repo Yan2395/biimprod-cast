@@ -23,6 +23,15 @@ export function createBudgetReport(budget: ReturnType<typeof calculateBudget>, s
     `${t('Итого')}: ${money(c.total)}`,
   ]);
   blocks.push([
+    label('Calculation parameters', 'Параметры расчёта', 'Есеп параметрлері'),
+    `${t('Питание')}: ${money(settings.catering)} / ${t('Смены')} · ${t('Грим и костюм')}: ${money(settings.wardrobe)}`,
+    `${label('Per diem', 'Суточные', 'Тәуліктік төлем')}: ${money(settings.perDiem)} · ${label('Hotel', 'Гостиница', 'Қонақүй')}: ${money(settings.hotel)}`,
+    `${label('Tickets per actor', 'Билеты на актёра', 'Актёрге билеттер')}: ${money(settings.travel)}`,
+    `${label('Tax rates (estimate)', 'Налоговые ставки (оценка)', 'Салық мөлшерлемелері (болжам)')}: ${label('Sole proprietor', 'ИП', 'ЖК')} ${settings.taxRates.individual_entrepreneur}%; ${label('Self-employed', 'Самозанятый', 'Өзін-өзі жұмыспен қамтыған')} ${settings.taxRates.self_employed}%`,
+    `${label('Civil contract', 'ГПХ', 'АҚС')} ${settings.taxRates.gph}% · ${label('Employer taxes', 'Отчисления сверху', 'Жұмыс беруші аударымдары')} ${settings.gphEmployerPct}% · ${label('VAT', 'НДС', 'ҚҚС')} ${settings.taxRates.llc}%`,
+    `${label('Civil contract fee', 'Гонорар ГПХ', 'АҚС гонорары')}: ${settings.gphNet ? label('Net', 'На руки', 'Қолға') : label('Gross', 'До удержаний', 'Ұсталымдарға дейін')}`,
+  ]);
+  blocks.push([
     label('Expense summary', 'Сводка расходов', 'Шығындар жиынтығы'),
     `${t('Гонорары до удержаний')}: ${money(budget.fees)}`,
     `${t('Налоги и отчисления сверху')}: ${money(budget.taxes)}`,
@@ -41,9 +50,9 @@ export function createBudgetReport(budget: ReturnType<typeof calculateBudget>, s
 function wrapLine(text: string): string[] {
   const lines: string[] = [];
   let remaining = text;
-  while (remaining.length > 85) {
-    const space = remaining.lastIndexOf(' ', 85);
-    const end = space > 30 ? space : 85;
+  while (remaining.length > 64) {
+    const space = remaining.lastIndexOf(' ', 64);
+    const end = space > 30 ? space : 64;
     lines.push(remaining.slice(0, end));
     remaining = remaining.slice(end).trimStart();
   }
