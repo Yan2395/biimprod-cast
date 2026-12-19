@@ -133,13 +133,13 @@ const asStatus = (value: unknown): ActorStatus => {
 export function parseDateOfBirth(value: string): Date | null {
   const text = value.trim();
   if (!text) return null;
-  // Форматы YYYY-MM-DD или YYYY/MM/DD (из анкеты и Google Таблиц)
+  // Formats YYYY-MM-DD or YYYY/MM/DD (from form and Google Sheets)
   const isoMatch = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
   if (isoMatch && isoMatch[1] && isoMatch[2] && isoMatch[3]) {
     const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
     if (Number.isFinite(d.getTime())) return d;
   }
-  // Форматы DD.MM.YYYY, DD/MM/YYYY или DD-MM-YYYY
+  // Formats DD.MM.YYYY, DD/MM/YYYY or DD-MM-YYYY
   const ruMatch = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
   if (ruMatch && ruMatch[1] && ruMatch[2] && ruMatch[3]) {
     const d = new Date(Number(ruMatch[3]), Number(ruMatch[2]) - 1, Number(ruMatch[1]));
