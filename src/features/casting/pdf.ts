@@ -49,6 +49,16 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
   const bg: [number, number, number] = dark ? [11, 15, 25] : [252, 251, 249];
   const fg: [number, number, number] = dark ? [235, 238, 245] : [28, 31, 38];
 
+  // Подготовка логотипа студии
+  let logoData: string | null = null;
+  if (config.logoUrl) {
+    if (config.logoUrl.startsWith("data:")) {
+      logoData = config.logoUrl;
+    } else {
+      logoData = await imageData(config.logoUrl);
+    }
+  }
+
   const perPage = config.layoutTemplate === "hero_single" ? 1 : config.layoutTemplate === "compact_table" ? 12 : 4;
   const totalActorPages = Math.ceil(actors.length / perPage);
 
@@ -56,16 +66,28 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
     pdf.setFillColor(...bg);
     pdf.rect(0, 0, 210, 297, "F");
 
+    // Вывод логотипа студии в шапке
+    let titleX = 15;
+    if (logoData) {
+      try {
+        const fmt = logoData.includes("image/jpeg") || logoData.includes("image/jpg") ? "JPEG" : "PNG";
+        pdf.addImage(logoData, fmt, 15, 8.5, 9, 9);
+        titleX = 27;
+      } catch {
+        // Fallback если формат нестандартный
+      }
+    }
+
     // Верхняя шапка
     pdf.setTextColor(...fg);
     pdf.setFont("DejaVuSans", "bold");
     pdf.setFontSize(11);
-    pdf.text((config.projectTitle || "ALMATY NOIR").toUpperCase(), 15, 14);
+    pdf.text((config.projectTitle || "ALMATY NOIR").toUpperCase(), titleX, 14);
 
     pdf.setFont("DejaVuSans", "normal");
     pdf.setFontSize(7);
     pdf.setTextColor(120, 120, 120);
-    pdf.text("CASTING PRESENTATION", 15, 18);
+    pdf.text("CASTING PRESENTATION", titleX, 18);
     pdf.text("CONFIDENTIAL — CASTING DEPARTMENT", 105, 15, { align: "center" });
     pdf.text(`PAGE ${pageNum} OF ${totalActorPages} · ${(config.clientName || "QAZAQFILM").toUpperCase()}`, 195, 15, {
       align: "right",
