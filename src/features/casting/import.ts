@@ -161,27 +161,69 @@ export function calculateAge(dob: Date | string | null | undefined, now: Date = 
   return age >= 0 && age <= 120 ? age : null;
 }
 
-function actorDraft(actor: ActorProfile): IntakeForm {
-  const custom = Object.fromEntries(Object.entries(actor.customFields).map(([key, value]) => [recordKey(key), value]));
-  const draft = { ...emptyIntake };
-  for (const key of Object.keys(draft) as (keyof IntakeForm)[])
-    if (typeof draft[key] === "string" && typeof custom[key] === "string") Object.assign(draft, { [key]: custom[key] });
-  return {
-    ...draft,
-    legalName: actor.fullName,
-    gender: actor.gender,
-    height: String(actor.height),
-    weight: actor.weight ? String(actor.weight) : "",
-    city: actor.location,
-    phone: actor.contacts.phone ?? "",
-    showreelUrl: actor.videoShowreelUrl ?? "",
-    primaryPhotoUrl: actor.primaryPhotoUrl,
-    filmography: actor.experienceText ?? draft.filmography,
-    dayRate: String(actor.financials?.dayRate ?? ""),
-    mimicryAtlas: JSON.stringify(actor.mimicryAtlas ?? []),
-    travelReady: actor.logistics?.readyForExpeditions ?? false,
-    shoeSize: actor.wardrobe?.shoeSize ?? "",
-    jacketSize: actor.wardrobe?.clothingSize ?? "",
-    dateOfBirth: actor.dateOfBirth ?? draft.dateOfBirth,
-  };
+export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap): ActorProfile[] {
+  const known = new Set(Object.values(mapping));
+  return rows.map((sourceRow, index) => {
+    const row = {
+      ...sourceRow,
+      ...Object.fromEntries(Object.entries(sourceRow).map(([key, value]) => [recordKey(key), value])),
+    };
+    const fullName = asText(mapping.fullName ? row[mapping.fullName] : "") || `Актёр ${index + 1}`;
+    const contact = asText(mapping.contacts ? row[mapping.contacts] : "");
+    const phone = contact.match(/\+?[\d\s()-]{7,}/)?.[0]?.trim();
+    const image = normalizeImageUrl(asText(mapping.primaryPhotoUrl ? row[mapping.primaryPhotoUrl] : ""));
+    const video = normalizeVideoUrl(asText(mapping.videoShowreelUrl ? row[mapping.videoShowreelUrl] : ""));
+    const extras = Object.fromEntries(
+      Object.entries(sourceRow)
+        .filter(([key, value]) => !known.has(key) && recordKey(key) !== "mimicryAtlas" && asText(value))
+        .map(([key, value]) => [fieldLabel(key), asText(value)]),
+    );
+    const rate = mapping.dayRate ? asNumber(row[mapping.dayRate], 0) : 0;
+    const shoe = asText(mapping.shoeSize ? row[mapping.shoeSize] : "");
+    const cloth = asText(mapping.clothingSize ? row[mapping.clothingSize] : "");
+    const weight = mapping.weight ? Number(asText(row[mapping.weight]).replace(",", ".")) : NaN;
+    const rawDob = asText(mapping.dateOfBirth ? row[mapping.dateOfBirth] : "");
+    const dob = parseDateOfBirth(rawDob);
+    const computedAge = calculateAge(dob);
+    const ageFromRow = mapping.age ? asNumber(row[mapping.age], 0) : 0;
+    const finalAge = computedAge ?? (ageFromRow > 0 ? ageFromRow : 18);
+    const city = asText(mapping.location ? row[mapping.location] : "");
+
+    return {
+      ...(Number.isFinite(weight) && weight > 0 ? { weight } : {}),
+      ...(rawDob ? { dateOfBirth: rawDob } : {}),
+      wardrobe: {
+        ...(shoe ? { shoeSize: shoe } : {}),
+        ...(cloth ? { clothingSize: cloth } : {}),
+        hairModificationAllowed: false,
+      },
+      financials: {
+        dayRate: rate,
+        overtimeHourlyRate: Math.round(rate / 10),
+        taxStatus: "self_employed" as const,
+        buyoutRights: "",
+      },
+      logistics: {
+        cityOfOrigin: city,
+        readyForExpeditions: ["true", "Yes", "Да", "Иә"].includes(asText(row["travelReady"])),
+        unavailabilityDates: [],
+      },
+      id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`,
+      fullName,
+      gender: asGender(mapping.gender ? row[mapping.gender] : ""),
+      age: finalAge,
+      height: asNumber(mapping.height ? row[mapping.height] : "", 170),
+      location: city || "Не указан",
+      contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) },
+      primaryPhotoUrl: image,
+      galleryPhotoUrls: [],
+      mimicryAtlas: parseAtlas(asText(row["mimicryAtlas"])),
+      ...(video ? { videoShowreelUrl: video } : {}),
+      status: asStatus(row["Статус"] ?? row["status"]),
+      rating: 0,
+      directorNotes: "",
+      customFields: extras,
+      createdAt: Date.now() - index,
+    };
+  });
 }
