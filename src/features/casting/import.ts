@@ -80,6 +80,37 @@ const asNumber = (value: unknown, fallback: number) => (() => { const n = Number
 const asGender = (value: unknown): ActorGender => { const text = asText(value).toLowerCase(); return text.startsWith("м") || text === "male" || text === "ер" ? "male" : text.startsWith("ж") || text === "female" || text === "әйел" ? "female" : "other"; };
 const asStatus = (value: unknown): ActorStatus => { const text = asText(value).toLowerCase(); return text.includes("шорт") ? "shortlist" : text.includes("проб") || text.includes("audition") ? "audition" : text.includes("откл") || text.includes("reject") ? "rejected" : "new"; };
 
+export function parseDateOfBirth(value: string): Date | null {
+  const text = value.trim();
+  if (!text) return null;
+  // Форматы YYYY-MM-DD или YYYY/MM/DD (из анкеты и Google Таблиц)
+  const isoMatch = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (isoMatch && isoMatch[1] && isoMatch[2] && isoMatch[3]) {
+    const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    if (Number.isFinite(d.getTime())) return d;
+  }
+  // Форматы DD.MM.YYYY, DD/MM/YYYY или DD-MM-YYYY
+  const ruMatch = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+  if (ruMatch && ruMatch[1] && ruMatch[2] && ruMatch[3]) {
+    const d = new Date(Number(ruMatch[3]), Number(ruMatch[2]) - 1, Number(ruMatch[1]));
+    if (Number.isFinite(d.getTime())) return d;
+  }
+  const fallback = new Date(text);
+  return Number.isFinite(fallback.getTime()) ? fallback : null;
+}
+
+export function calculateAge(dob: Date | string | null | undefined, now: Date = new Date()): number | null {
+  if (!dob) return null;
+  const d = typeof dob === "string" ? parseDateOfBirth(dob) : dob;
+  if (!d || !Number.isFinite(d.getTime())) return null;
+  let age = now.getFullYear() - d.getFullYear();
+  const monthDiff = now.getMonth() - d.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d.getDate())) {
+    age--;
+  }
+  return age >= 0 && age <= 120 ? age : null;
+}
+
 export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap): ActorProfile[] {
   const known = new Set(Object.values(mapping));
   return rows.map((sourceRow, index) => {
@@ -93,9 +124,23 @@ export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap
     const rate = mapping.dayRate ? asNumber(row[mapping.dayRate], 0) : 0;
     const shoe = asText(mapping.shoeSize ? row[mapping.shoeSize] : ""); const cloth = asText(mapping.clothingSize ? row[mapping.clothingSize] : "");
     const weight = mapping.weight ? Number(asText(row[mapping.weight]).replace(",", ".")) : NaN;
-    const dob = mapping.dateOfBirth ? new Date(asText(row[mapping.dateOfBirth])) : null;
-    const today = new Date();
-    const birthAge = dob && Number.isFinite(dob.getTime()) ? today.getFullYear() - dob.getFullYear() - (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate()) ? 1 : 0) : 18;
+       const rawDob = asText(mapping.dateOfBirth ? row[mapping.dateOfBirth] : "");
+    const dob = parseDateOfBirth(rawDob);
+    const computedAge = calculateAge(dob);
+    const ageFromRow = mapping.age ? asNumber(row[mapping.age], 0) : 0;
+    const finalAge = computedAge ?? (ageFromRow > 0 ? ageFromRow : 18);
+        return {
+      ...(Number.isFinite(weight) && weight > 0 ? {weight} : {}),
+      ...(rawDob ? { dateOfBirth: rawDob } : {}),
+      wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false },
+      financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" },
+      logistics: { cityOfOrigin: city, readyForExpeditions: ["true", "Yes", "Да", "Иә"].includes(asText(row["travelReady"])), unavailabilityDates: [] },
+      id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`,
+      fullName,
+      gender: asGender(mapping.gender ? row[mapping.gender] : ""),
+      age: finalAge,
+
+? today.getFullYear() - dob.getFullYear() - (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate()) ? 1 : 0) : 18;
     const city = asText(mapping.location ? row[mapping.location] : "");
     return { ...(Number.isFinite(weight) && weight > 0 ? {weight} : {}), wardrobe: { ...(shoe ? { shoeSize: shoe } : {}), ...(cloth ? { clothingSize: cloth } : {}), hairModificationAllowed: false }, financials: { dayRate: rate, overtimeHourlyRate: Math.round(rate / 10), taxStatus: "self_employed" as const, buyoutRights: "" }, logistics: { cityOfOrigin: city, readyForExpeditions: ["true", "Yes", "Да", "Иә"].includes(asText(row["travelReady"])), unavailabilityDates: [] }, id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`, fullName, gender: asGender(mapping.gender ? row[mapping.gender] : ""), age: asNumber(mapping.age ? row[mapping.age] : "", birthAge), height: asNumber(mapping.height ? row[mapping.height] : "", 170), location: asText(mapping.location ? row[mapping.location] : "") || "Не указан", contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) }, primaryPhotoUrl: image, galleryPhotoUrls: [], mimicryAtlas: parseAtlas(asText(row["mimicryAtlas"])), ...(video ? { videoShowreelUrl: video } : {}), status: asStatus(row["Статус"] ?? row["status"]), rating: 0, directorNotes: "", customFields: extras, createdAt: Date.now() - index };
   });
