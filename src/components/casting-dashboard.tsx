@@ -528,7 +528,6 @@ function PdfModal({ onClose }: { onClose: () => void }) {
   const store = useCastingStore();
   const { actors, selectedIds, pdfConfig, setPdfConfig, roles } = store;
 
-  // Если чекбоксами ничего не выбрано — берём первых актёров базы для красивого предпросмотра
   const selected = useMemo(() => {
     const checked = actors.filter((a) => selectedIds.includes(a.id));
     return checked.length > 0 ? checked : actors.slice(0, 12);
@@ -551,9 +550,8 @@ function PdfModal({ onClose }: { onClose: () => void }) {
   const visible = pdfConfig.visibleFields;
   const patchVisible = (patch: Partial<typeof visible>) => setPdfConfig({ visibleFields: { ...visible, ...patch } });
 
-  // Локальная загрузка логотипа с устройства в Base64 Data URL
   const [logoName, setLogoName] = useState(() => (pdfConfig.logoUrl ? "custom_logo.png" : ""));
-  const [logoSize, setLogoSize] = useState(() => (pdfConfig.logoUrl ? "142 KB" : ""));
+  const [logoSize, setLogoSize] = useState(() => (pdfConfig.logoUrl ? "Ready" : ""));
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -594,7 +592,6 @@ function PdfModal({ onClose }: { onClose: () => void }) {
             </h2>
           </div>
 
-          {/* Поля проекта */}
           <div className="space-y-3.5">
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -685,7 +682,7 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                   <p className="mt-1 text-xs font-medium text-slate-200">
                     {choose("Upload studio logo", "Загрузить логотип студии", "Студия логотипін жүктеу")}
                   </p>
-                  <p className="text-[10px] text-slate-500">PNG, JPG, SVG (автоконвертация Data URL)</p>
+                  <p className="text-[10px] text-slate-500">PNG, JPG, SVG (Data URL)</p>
                 </div>
               )}
             </div>
@@ -732,7 +729,10 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                 <button
                   key={layoutVal}
                   type="button"
-                  onClick={() => setPdfConfig({ layoutTemplate: layoutVal as any })}
+                  onClick={() => {
+                    setPdfConfig({ layoutTemplate: layoutVal as any });
+                    setCurrentPage(1);
+                  }}
                   className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                     pdfConfig.layoutTemplate === layoutVal
                       ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
@@ -763,20 +763,31 @@ function PdfModal({ onClose }: { onClose: () => void }) {
               />
             </label>
 
-            <label
-              className={`flex items-center justify-between cursor-pointer group ${!available ? "opacity-50" : ""}`}
-            >
-              <span className="text-xs text-slate-300 group-hover:text-white">
-                {choose("Attach Budget Estimate Sheet", "Приложить лист сметы калькулятора", "Смета парағын қосу")}
-              </span>
-              <input
-                type="checkbox"
-                disabled={!available}
-                className="size-4 accent-emerald-400 rounded cursor-pointer"
-                checked={includeBudget && available}
-                onChange={(e) => setIncludeBudget(e.target.checked)}
-              />
-            </label>
+            <div className="space-y-1">
+              <label
+                className={`flex items-center justify-between cursor-pointer group ${!available ? "opacity-50 cursor-not-allowed" : ""}`}
+              >
+                <span className="text-xs text-slate-300 group-hover:text-white">
+                  {choose("Attach Budget Estimate Sheet", "Приложить лист сметы калькулятора", "Смета парағын қосу")}
+                </span>
+                <input
+                  type="checkbox"
+                  disabled={!available}
+                  className="size-4 accent-emerald-400 rounded cursor-pointer disabled:cursor-not-allowed"
+                  checked={includeBudget && available}
+                  onChange={(e) => setIncludeBudget(e.target.checked)}
+                />
+              </label>
+              {!available && (
+                <p className="text-[10px] text-amber-400/80">
+                  {choose(
+                    "Requires assigned actors in Budget Calculator",
+                    "Требуются назначенные актёры в калькуляторе",
+                    "Калькуляторда тағайындалған актёрлер қажет",
+                  )}
+                </p>
+              )}
+            </div>
 
             <label className="flex items-center justify-between cursor-pointer group">
               <span className="text-xs text-slate-300 group-hover:text-white">
@@ -853,7 +864,7 @@ function PdfModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        {/* ПРАВАЯ КОЛОНКА: ИНТЕРАКТИВНЫЙ ЛИСТ A4 НА СЕТКЕ */}
+        {/* ПРАВАЯ КОЛОНКА: ИНТЕРАКТИВНЫЙ ЛИСТ A4 */}
         <div className="flex flex-col bg-[#090d14] p-4 lg:p-6 overflow-y-auto max-h-[85vh]">
           {/* Тулбар */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800/80">
@@ -898,22 +909,22 @@ function PdfModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          {/* Холст с сеткой */}
-          <div className="flex-1 flex items-center justify-center p-2 rounded-xl bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] overflow-auto">
+          {/* Холст */}
+          <div className="flex-1 flex items-start justify-center p-2 rounded-xl bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] overflow-auto">
             {selected.length === 0 ? (
-              <div className="p-12 text-center text-slate-400 max-w-sm rounded-xl border border-dashed border-slate-800">
+              <div className="p-12 text-center text-slate-400 max-w-sm rounded-xl border border-dashed border-slate-800 my-auto">
                 <p className="text-sm font-medium">
                   {choose("No actors available", "Нет доступных актёров", "Қолжетімді актёрлер жоқ")}
                 </p>
               </div>
             ) : safePage === totalPages && report ? (
-              <div className="w-full max-w-[620px] shadow-2xl">
+              <div className="w-full max-w-[620px] shadow-2xl my-auto">
                 <BudgetPdfPreview report={report} config={pdfConfig} firstPage={safePage} />
               </div>
             ) : (
               /* НАСТОЯЩИЙ ЛИСТ А4 */
               <div
-                className={`w-full max-w-[640px] aspect-[210/297] shadow-2xl rounded-sm p-7 flex flex-col justify-between transition-all select-none ${
+                className={`w-full max-w-[640px] aspect-[210/297] shadow-2xl rounded-sm p-7 flex flex-col justify-between transition-all select-none my-auto ${
                   pdfConfig.colorTheme === "dark"
                     ? "bg-[#0b0f19] text-slate-100 border border-slate-800"
                     : pdfConfig.colorTheme === "minimal"
@@ -921,14 +932,23 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                       : "bg-[#fcfbf9] text-[#1c1f26] border border-slate-200"
                 }`}
               >
-                {/* ШАПКА А4 */}
+                {/* ШАПКА А4 С ВЫВОДОМ ЛОГОТИПА */}
                 <div className="border-b border-slate-300/80 dark:border-slate-800 pb-2.5">
-                  <div className="flex items-start justify-between text-[10px] tracking-wider uppercase font-semibold text-slate-500">
-                    <div>
-                      <p className="text-xs font-bold tracking-tight text-slate-900 dark:text-white">
-                        {pdfConfig.projectTitle || "ALMATY NOIR"}
-                      </p>
-                      <p className="text-[9px] text-slate-400">CASTING PRESENTATION</p>
+                  <div className="flex items-center justify-between text-[10px] tracking-wider uppercase font-semibold text-slate-500">
+                    <div className="flex items-center gap-2.5">
+                      {pdfConfig.logoUrl && (
+                        <img
+                          src={pdfConfig.logoUrl}
+                          alt="Studio Logo"
+                          className="size-8 rounded object-contain bg-white/10 p-0.5 border border-slate-300/50 dark:border-slate-700"
+                        />
+                      )}
+                      <div>
+                        <p className="text-xs font-bold tracking-tight text-slate-900 dark:text-white">
+                          {pdfConfig.projectTitle || "ALMATY NOIR"}
+                        </p>
+                        <p className="text-[9px] text-slate-400">CASTING PRESENTATION</p>
+                      </div>
                     </div>
                     <div className="text-center font-medium">CONFIDENTIAL — CASTING DEPARTMENT</div>
                     <div className="text-right">
@@ -949,57 +969,148 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                   </p>
                 </div>
 
-                {/* СЕТКА АКТЁРОВ 2x2 */}
-                <div className="flex-1 grid grid-cols-2 gap-3.5 py-1 content-start">
-                  {pageActors.map((actor, idx) => {
-                    const num = String((safePage - 1) * perPage + idx + 1).padStart(2, "0");
-                    return (
-                      <div
-                        key={actor.id}
-                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/50 p-2.5 flex flex-col justify-between shadow-sm"
-                      >
-                        <div>
-                          <div className="aspect-[4/4.8] w-full rounded-md overflow-hidden bg-slate-200 dark:bg-slate-800 relative">
-                            <ActorPhoto
-                              src={actor.primaryPhotoUrl}
-                              name={actor.fullName}
-                              className="size-full object-cover"
-                            />
-                          </div>
-
-                          <div className="mt-2">
-                            <p className="text-[11px] font-bold tracking-tight leading-snug">
-                              {num}. {actor.fullName.toUpperCase()}
+                {/* МАКЕТЫ ОТОБРАЖЕНИЯ (HERO / 2x2 / LIST) */}
+                {pdfConfig.layoutTemplate === "hero_single" ? (
+                  /* HERO LAYOUT */
+                  <div className="flex-1 flex gap-5 py-2 items-center">
+                    {pageActors[0] && (
+                      <>
+                        <div className="w-1/2 aspect-[3/4] rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 relative shadow-md">
+                          <ActorPhoto
+                            src={pageActors[0].primaryPhotoUrl}
+                            name={pageActors[0].fullName}
+                            className="size-full object-cover"
+                          />
+                        </div>
+                        <div className="w-1/2 space-y-3">
+                          <div>
+                            <span className="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 font-bold">
+                              #{String(safePage).padStart(2, "0")} · HERO PROTAGONIST
+                            </span>
+                            <h3 className="text-base font-extrabold tracking-tight mt-0.5">
+                              {pageActors[0].fullName.toUpperCase()}
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                              {formatAge(pageActors[0].age)} · {pageActors[0].height} cm · {pageActors[0].location}
                             </p>
                           </div>
-
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                            {formatAge(actor.age)} · {actor.height} cm · {actor.location}
-                          </p>
 
                           {visible.showNotes && (
-                            <p className="text-[9px] text-slate-600 dark:text-slate-300 mt-1 line-clamp-2 leading-relaxed italic">
-                              {actor.directorNotes ||
-                                "Experienced drama lead, cinematic test approved. Ready for shift schedule."}
-                            </p>
+                            <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                              <p className="text-[10px] text-slate-600 dark:text-slate-300 italic leading-relaxed">
+                                {pageActors[0].directorNotes ||
+                                  "Experienced drama lead, cinematic screen test approved. High emotional intensity for lead role."}
+                              </p>
+                            </div>
+                          )}
+
+                          {visible.showQrCodeVideo && (
+                            <div className="flex items-center gap-3 pt-2">
+                              <div className="size-10 rounded bg-slate-900 dark:bg-white p-1 flex items-center justify-center shadow">
+                                <div className="size-full bg-emerald-400/20 border border-emerald-400/50 rounded-[2px]" />
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+                                  Video Showreel
+                                </p>
+                                <p className="text-[8px] text-slate-400">Scan to watch auditions</p>
+                              </div>
+                            </div>
                           )}
                         </div>
-
-                        {visible.showQrCodeVideo && (
-                          <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <span className="text-[8px] uppercase tracking-wider text-slate-400">Verified Profile</span>
-                            <div className="text-center">
-                              <div className="size-6 rounded bg-slate-900 dark:bg-white p-0.5 mx-auto flex items-center justify-center">
-                                <div className="size-full bg-emerald-400/20 border border-emerald-400/40 rounded-[2px]" />
+                      </>
+                    )}
+                  </div>
+                ) : pdfConfig.layoutTemplate === "compact_table" ? (
+                  /* LIST / COMPACT TABLE LAYOUT */
+                  <div className="flex-1 flex flex-col py-1 overflow-hidden">
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {pageActors.map((actor, idx) => {
+                        const num = String((safePage - 1) * perPage + idx + 1).padStart(2, "0");
+                        return (
+                          <div key={actor.id} className="py-1.5 flex items-center justify-between text-xs gap-3">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="font-mono text-[10px] text-slate-400 w-4">{num}</span>
+                              <div className="size-7 rounded overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0">
+                                <ActorPhoto
+                                  src={actor.primaryPhotoUrl}
+                                  name={actor.fullName}
+                                  className="size-full object-cover"
+                                />
                               </div>
-                              <span className="text-[7px] text-slate-400 mt-0.5 block font-mono">Showreel</span>
+                              <div className="truncate">
+                                <p className="font-bold text-[11px] truncate leading-tight">{actor.fullName}</p>
+                                <p className="text-[9px] text-slate-500 dark:text-slate-400 truncate">
+                                  {formatAge(actor.age)} · {actor.height} cm · {actor.location}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              {!pdfConfig.externalMode && actor.contacts.phone && (
+                                <p className="text-[9px] text-slate-400 font-mono">{actor.contacts.phone}</p>
+                              )}
+                              <span className="text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 font-semibold">
+                                Shortlist
+                              </span>
                             </div>
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  /* 2x2 GRID LAYOUT */
+                  <div className="flex-1 grid grid-cols-2 gap-3.5 py-1 content-start">
+                    {pageActors.map((actor, idx) => {
+                      const num = String((safePage - 1) * perPage + idx + 1).padStart(2, "0");
+                      return (
+                        <div
+                          key={actor.id}
+                          className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/50 p-2.5 flex flex-col justify-between shadow-sm"
+                        >
+                          <div>
+                            <div className="aspect-[4/4.8] w-full rounded-md overflow-hidden bg-slate-200 dark:bg-slate-800 relative">
+                              <ActorPhoto
+                                src={actor.primaryPhotoUrl}
+                                name={actor.fullName}
+                                className="size-full object-cover"
+                              />
+                            </div>
+
+                            <div className="mt-2">
+                              <p className="text-[11px] font-bold tracking-tight leading-snug">
+                                {num}. {actor.fullName.toUpperCase()}
+                              </p>
+                            </div>
+
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                              {formatAge(actor.age)} · {actor.height} cm · {actor.location}
+                            </p>
+
+                            {visible.showNotes && (
+                              <p className="text-[9px] text-slate-600 dark:text-slate-300 mt-1 line-clamp-2 leading-relaxed italic">
+                                {actor.directorNotes ||
+                                  "Experienced drama lead, cinematic test approved. Ready for shift schedule."}
+                              </p>
+                            )}
+                          </div>
+
+                          {visible.showQrCodeVideo && (
+                            <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                              <span className="text-[8px] uppercase tracking-wider text-slate-400">Verified Profile</span>
+                              <div className="text-center">
+                                <div className="size-6 rounded bg-slate-900 dark:bg-white p-0.5 mx-auto flex items-center justify-center">
+                                  <div className="size-full bg-emerald-400/20 border border-emerald-400/40 rounded-[2px]" />
+                                </div>
+                                <span className="text-[7px] text-slate-400 mt-0.5 block font-mono">Showreel</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* ПОДВАЛ А4 */}
                 <div className="border-t border-slate-300/80 dark:border-slate-800 pt-2 text-[8px] text-slate-400 flex items-center justify-between uppercase tracking-wider">
@@ -1016,6 +1127,7 @@ function PdfModal({ onClose }: { onClose: () => void }) {
       </div>
     </Modal>
   );
+}
 }
 
 export function CastingDashboard() {
