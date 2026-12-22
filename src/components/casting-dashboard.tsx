@@ -553,7 +553,7 @@ function PdfModal({ onClose }: { onClose: () => void }) {
   const [logoName, setLogoName] = useState(() => (pdfConfig.logoUrl ? "custom_logo.png" : ""));
   const [logoSize, setLogoSize] = useState(() => (pdfConfig.logoUrl ? "Ready" : ""));
 
-    const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -566,7 +566,6 @@ function PdfModal({ onClose }: { onClose: () => void }) {
     };
     reader.readAsDataURL(file);
   };
-
 
   const clearLogo = () => {
     setPdfConfig({ logoUrl: "" });
@@ -641,13 +640,13 @@ function PdfModal({ onClose }: { onClose: () => void }) {
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
                 {choose("Logo Upload", "Логотип студии", "Студия логотипі")}
               </label>
-              <input 
-  ref={fileInputRef} 
-  type="file" 
-  accept="image/png,image/jpeg,image/webp" 
-  className="hidden" 
-  onChange={handleLogoUpload} 
-/>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={handleLogoUpload}
+              />
               {pdfConfig.logoUrl ? (
                 <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900/80 p-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -728,28 +727,12 @@ function PdfModal({ onClose }: { onClose: () => void }) {
               {choose("CARD LAYOUT", "МАКЕТ КАРТОЧЕК", "КАРТОЧКАЛАР ҮЛГІСІ")}
             </label>
             <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-slate-800 bg-slate-900/90 p-1">
-            {[
-  ["hero_single", choose("Hero", "Герой", "Басты")],
-  ["2x2_grid", "2×2 Grid"],
-  ["compact_table", choose("List", "Список", "Тізім")],
-].map(([layoutVal, layoutLabel]) => (
-  <button
-    key={layoutVal}
-    type="button"
-    onClick={() => {
-      setPdfConfig({ layoutTemplate: layoutVal as any });
-      setCurrentPage(1);
-    }}
-    className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-      pdfConfig.layoutTemplate === layoutVal
-        ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
-        : "text-slate-400 hover:text-slate-200"
-    }`}
-  >
-    {layoutLabel}
-  </button>
-))}
-
+              {[
+                ["hero_single", choose("Hero", "Герой", "Басты")],
+                ["2x2_grid", "2×2 Grid"],
+                ["compact_table", choose("List", "Список", "Тізім")],
+              ].map(([layoutVal, layoutLabel]) => (
+                <button
                   key={layoutVal}
                   type="button"
                   onClick={() => {
@@ -778,27 +761,23 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                   "Сыртқы режим (байланыстарды жасыру)",
                 )}
               </span>
-              
-         <input
-  type="checkbox"
-  className="size-4 accent-emerald-400 rounded cursor-pointer"
-  checked={includeBudget}
-  onChange={(e) => setIncludeBudget(e.target.checked)}
-/>
+              <input
+                type="checkbox"
+                className="size-4 accent-emerald-400 rounded cursor-pointer"
+                checked={pdfConfig.externalMode}
+                onChange={(e) => setPdfConfig({ externalMode: e.target.checked })}
+              />
             </label>
 
             <div className="space-y-1">
-              <label
-                className={`flex items-center justify-between cursor-pointer group ${!available ? "opacity-50 cursor-not-allowed" : ""}`}
-              >
+              <label className="flex items-center justify-between cursor-pointer group">
                 <span className="text-xs text-slate-300 group-hover:text-white">
                   {choose("Attach Budget Estimate Sheet", "Приложить лист сметы калькулятора", "Смета парағын қосу")}
                 </span>
                 <input
                   type="checkbox"
-                  disabled={!available}
-                  className="size-4 accent-emerald-400 rounded cursor-pointer disabled:cursor-not-allowed"
-                  checked={includeBudget && available}
+                  className="size-4 accent-emerald-400 rounded cursor-pointer"
+                  checked={includeBudget}
                   onChange={(e) => setIncludeBudget(e.target.checked)}
                 />
               </label>
@@ -960,17 +939,17 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                 <div className="border-b border-slate-300/80 dark:border-slate-800 pb-2.5">
                   <div className="flex items-center justify-between text-[10px] tracking-wider uppercase font-semibold text-slate-500">
                     <div className="flex items-center gap-2.5">
-                     {pdfConfig.logoUrl ? (
-  <img
-    src={pdfConfig.logoUrl}
-    alt="Studio Logo"
-    className="size-8 rounded object-contain bg-white/10 p-0.5 border border-slate-300/50 dark:border-slate-700"
-  />
-) : (
-  <div className="size-8 rounded flex items-center justify-center font-bold text-xs bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
-    QF
-  </div>
-)}
+                      {pdfConfig.logoUrl ? (
+                        <img
+                          src={pdfConfig.logoUrl}
+                          alt="Studio Logo"
+                          className="size-8 rounded object-contain bg-white/10 p-0.5 border border-slate-300/50 dark:border-slate-700"
+                        />
+                      ) : (
+                        <div className="size-8 rounded flex items-center justify-center font-bold text-xs bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
+                          QF
+                        </div>
+                      )}
 
                       <div>
                         <p className="text-xs font-bold tracking-tight text-slate-900 dark:text-white">
