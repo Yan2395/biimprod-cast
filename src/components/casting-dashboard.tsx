@@ -1097,7 +1097,9 @@ function PdfModal({ onClose }: { onClose: () => void }) {
 
                           {visible.showQrCodeVideo && (
                             <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                              <span className="text-[8px] uppercase tracking-wider text-slate-400">Verified Profile</span>
+                              <span className="text-[8px] uppercase tracking-wider text-slate-400">
+                                Verified Profile
+                              </span>
                               <div className="text-center">
                                 <div className="size-6 rounded bg-slate-900 dark:bg-white p-0.5 mx-auto flex items-center justify-center">
                                   <div className="size-full bg-emerald-400/20 border border-emerald-400/40 rounded-[2px]" />
@@ -1127,7 +1129,6 @@ function PdfModal({ onClose }: { onClose: () => void }) {
       </div>
     </Modal>
   );
-}
 }
 
 export function CastingDashboard() {
