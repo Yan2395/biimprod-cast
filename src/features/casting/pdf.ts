@@ -72,9 +72,9 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
       try {
         const fmt = logoData.includes("image/jpeg") || logoData.includes("image/jpg") ? "JPEG" : "PNG";
         pdf.addImage(logoData, fmt, 15, 8.5, 9, 9);
-        titleX = 27;
+        titleX = 27; // Shift title to the right so it does not overlap the logo
       } catch {
-        // Fallback если формат нестандартный
+        // If format is unsupported, gracefully keep titleX at 15
       }
     }
 
