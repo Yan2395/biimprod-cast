@@ -947,13 +947,13 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                         />
                       ) : (
                         <div className="size-8 rounded flex items-center justify-center font-bold text-xs bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700">
-                          QF
+                          {(pdfConfig.projectTitle || "C").charAt(0).toUpperCase()}
                         </div>
                       )}
 
                       <div>
                         <p className="text-xs font-bold tracking-tight text-slate-900 dark:text-white">
-                          {pdfConfig.projectTitle || "ALMATY NOIR"}
+                          {pdfConfig.projectTitle || "CASTING PRESENTATION"}
                         </p>
                         <p className="text-[9px] text-slate-400">CASTING PRESENTATION</p>
                       </div>
