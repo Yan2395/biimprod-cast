@@ -94,7 +94,9 @@ export function ProfileEditor({ actor, onDone }: { actor: ActorProfile; onDone: 
       rating: actor.rating,
       directorNotes: actor.directorNotes,
       customFields,
-      dateOfBirth: draft.dateOfBirth || actor.dateOfBirth,
+      dateOfBirth:       ...((draft.dateOfBirth || actor.dateOfBirth)
+        ? { dateOfBirth: draft.dateOfBirth || actor.dateOfBirth }
+        : {}),
       age: draft.dateOfBirth ? parsed.age : actor.age,
       contacts: { ...actor.contacts, ...parsed.contacts },
       financials: {

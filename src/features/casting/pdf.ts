@@ -82,18 +82,17 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
     pdf.setTextColor(...fg);
     pdf.setFont("DejaVuSans", "bold");
     pdf.setFontSize(11);
-        pdf.text((config.projectTitle || "CASTING PRESENTATION").toUpperCase(), titleX, 14);
+    pdf.text((config.projectTitle || "CASTING PRESENTATION").toUpperCase(), titleX, 14);
 
     pdf.setFont("DejaVuSans", "normal");
     pdf.setFontSize(7);
     pdf.setTextColor(120, 120, 120);
     pdf.text("CASTING PRESENTATION", titleX, 18);
     pdf.text("CONFIDENTIAL — CASTING DEPARTMENT", 105, 15, { align: "center" });
-    pdf.text(`PAGE ${pageNum} OF ${totalActorPages} ·     const studioBadge = (config.clientName || config.agencyName || config.projectTitle || "").toUpperCase();
+    const studioBadge = (config.clientName || config.agencyName || config.projectTitle || "").toUpperCase();
     pdf.text(`PAGE ${pageNum} OF ${totalActorPages}${studioBadge ? ` · ${studioBadge}` : ""}`, 195, 15, {
       align: "right",
     });
-
 
     pdf.setDrawColor(200, 200, 200);
     pdf.line(15, 21, 195, 21);
