@@ -19,7 +19,9 @@ import { SiteFooter } from "./site-footer";
 import { IntakeQr } from "./intake-qr";
 import { SITE_ORIGIN } from "@/lib/site";
 import { initialFilters, matchesFilters } from "@/features/casting/filters";
-import { useMemo, useRef, useState, type ChangeEvent, type Dispatch, type DragEvent, type SetStateAction } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, import { useEffect, useMemo, useRef, useState, type ChangeEvent, type Dispatch, type DragEvent, type SetStateAction } from "react";
+import QRCode from "qrcode";
+
 import {
   Columns3,
   Download,
@@ -521,6 +523,17 @@ function ImportModal({ onClose }: { onClose: () => void }) {
       </div>
     </Modal>
   );
+}
+function MiniQr({ url, size }: { url: string; size: number }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let live = true;
+    QRCode.toDataURL(url, { margin: 1, width: size * 3 })
+      .then((v) => { if (live) setSrc(v); })
+      .catch(() => setSrc(""));
+    return () => { live = false; };
+  }, [url, size]);
+  return src ? <img src={src} alt="QR" width={size} height={size} className="rounded bg-white p-0.5" /> : null;
 }
 
 function PdfModal({ onClose }: { onClose: () => void }) {

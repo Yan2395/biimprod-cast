@@ -197,6 +197,19 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
           pdf.setFontSize(7.5);
           pdf.setTextColor(...fg);
           pdf.text(actor.directorNotes, tx, ty + 12, { maxWidth: hero ? 72 : w });
+          if (!config.externalMode && config.visibleFields.showContacts) {
+            const contact = [
+              actor.contacts.phone,
+              actor.dayRate > 0 ? `${actor.dayRate.toLocaleString("ru-RU")} ₸` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            if (contact) {
+              pdf.setFontSize(7.5);
+              pdf.setTextColor(100, 100, 100);
+              pdf.text(contact, tx, ty + (hero ? 24 : 18), { maxWidth: hero ? 72 : w });
+            }
+          }
         }
 
         if (config.visibleFields.showQrCodeVideo && actor.videoShowreelUrl) {
