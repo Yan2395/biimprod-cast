@@ -1133,6 +1133,7 @@ function PdfModal({ onClose }: { onClose: () => void }) {
 
 export function CastingDashboard() {
   useLocale();
+
   const store = useCastingStore();
   const [view, setView] = useState<ViewMode>("grid");
   const [sort, setSort] = useState<SortMode>("date");
