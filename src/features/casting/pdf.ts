@@ -96,11 +96,15 @@ export async function exportCastingPdf(actors: ActorProfile[], config: PdfExport
     pdf.setDrawColor(200, 200, 200);
     pdf.line(15, 21, 195, 21);
 
-    // Нижний подвал NYFA Standard
-    pdf.setFontSize(7);
+    // Нижний подвал по стандартам киноиндустрии
+    pdf.setFontSize(6.5);
     pdf.setTextColor(130, 130, 130);
-    pdf.text(`© 2026 ${config.clientName || "QAZAQFILM"} & ${config.agencyName || "BIIM PRODUCTION"}`, 15, 288);
-    pdf.text("CONFIDENTIAL CASTING SHEET · NYFA PRODUCTION STANDARDS", 195, 288, { align: "right" });
+    const copyrightOwner =
+      [config.clientName, config.agencyName].filter(Boolean).join(" · ") ||
+      (config.projectTitle ? `${config.projectTitle.toUpperCase()} PRODUCTION` : "CASTING DEPARTMENT");
+    pdf.text(`© ${new Date().getFullYear()} ${copyrightOwner}`, 15, 288);
+    pdf.text("FOR CASTING REVIEW ONLY · STRICTLY CONFIDENTIAL", 105, 288, { align: "center" });
+    pdf.text("ALL RIGHTS RESERVED", 195, 288, { align: "right" });
     pdf.line(15, 284, 195, 284);
   };
 

@@ -907,7 +907,7 @@ function PdfModal({ onClose }: { onClose: () => void }) {
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 text-[11px] text-emerald-400 border border-emerald-500/30">
                 <Shield className="size-3" />
-                Confidentiality: NYFA Standard
+                Confidentiality: Strict NDA
               </span>
             </div>
           </div>
@@ -960,7 +960,13 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                     </div>
                     <div className="text-center font-medium">CONFIDENTIAL — CASTING DEPARTMENT</div>
                     <div className="text-right">
-                      PAGE {safePage} OF {totalPages} · {pdfConfig.clientName || "QAZAQFILM"}
+                      PAGE {safePage} OF {totalPages}
+                      {(pdfConfig.clientName || pdfConfig.agencyName || pdfConfig.projectTitle) && (
+                        <span>
+                          {" "}
+                          · {(pdfConfig.clientName || pdfConfig.agencyName || pdfConfig.projectTitle).toUpperCase()}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1123,12 +1129,16 @@ function PdfModal({ onClose }: { onClose: () => void }) {
                 )}
 
                 {/* ПОДВАЛ А4 */}
-                <div className="border-t border-slate-300/80 dark:border-slate-800 pt-2 text-[8px] text-slate-400 flex items-center justify-between uppercase tracking-wider">
+                <div className="border-t border-slate-300/80 dark:border-slate-800 pt-2 text-[8px] text-slate-400 flex items-center justify-between uppercase tracking-wider font-mono">
                   <span>
-                    © 2026 {pdfConfig.clientName || "QAZAQFILM"} & {pdfConfig.agencyName || "BIIM PRODUCTION"}
+                    © {new Date().getFullYear()}{" "}
+                    {[pdfConfig.clientName, pdfConfig.agencyName].filter(Boolean).join(" · ") ||
+                      (pdfConfig.projectTitle ? `${pdfConfig.projectTitle} PRODUCTION` : "CASTING DEPARTMENT")}
                   </span>
-                  <span>CONFIDENTIAL CASTING SHEET</span>
-                  <span>NYFA PRODUCTION STANDARDS</span>
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">
+                    FOR CASTING REVIEW ONLY · STRICTLY CONFIDENTIAL
+                  </span>
+                  <span>ALL RIGHTS RESERVED</span>
                 </div>
               </div>
             )}
