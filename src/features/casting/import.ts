@@ -5,17 +5,29 @@ import * as XLSX from "xlsx";
 import type { ActorGender, ActorProfile, ActorStatus } from "./types";
 
 export const fieldAliases = {
-  fullName: ["фио", "имя", "фамилия", "fullname", "full name", "actor name", "полное имя", "толық аты-жөні"],
+  fullName: [
+    "фио",
+    "фио (полностью, как в документе)",
+    "имя",
+    "фамилия",
+    "fullname",
+    "full name",
+    "actor name",
+    "полное имя",
+    "толық аты-жөні",
+  ],
   gender: ["пол", "gender", "sex", "жынысы"],
-  age: ["возраст", "age", "лет"],
+  age: ["возраст", "игровой возраст", "age", "лет"],
   weight: ["вес", "weight", "weightkg", "вес (кг)", "weight (kg)", "салмағы (кг)"],
-  dateOfBirth: ["dateofbirth", "дата рождения", "date of birth", "туған күні"],
-  height: ["heightcm", "рост", "height", "height (cm)", "height (cm)", "рост (см)", "бойы (см)"],
+  dateOfBirth: ["dateofbirth", "дата рождения", "дата рождения( 19.09.1991)", "date of birth", "туған күні"],
+  height: ["heightcm", "рост", "height", "height (cm)", "рост (см)", "бойы (см)"],
   location: ["город", "локация", "город проживания", "city", "location", "қала"],
   primaryPhotoUrl: [
     "primaryphotourl",
     "фото",
     "главное фото",
+    "портрет",
+    "портрет (анфас, нейтральное выражение, улыбка ) средний план (по пояс / до колен) полный рост (вся фигура)",
     "photo",
     "headshot",
     "ссылка на фото",
@@ -23,8 +35,17 @@ export const fieldAliases = {
     "фотография актёра",
     "актёр фотосы",
   ],
-  videoShowreelUrl: ["видео", "видеовизитка", "шоурил", "video", "showreel", "showreelurl"],
-  contacts: ["телефон", "контакты", "telegram", "связь", "phone", "телефон"],
+  videoShowreelUrl: [
+    "видео",
+    "видеовизитка",
+    "шоурил",
+    "youtube",
+    "youtube (видеовизитка / шоуreel проектов )",
+    "video",
+    "showreel",
+    "showreelurl",
+  ],
+  contacts: ["телефон", "телефон (whatsapp)", "контакты", "telegram", "связь", "phone"],
   dayRate: [
     "ставка",
     "гонорар",
@@ -37,28 +58,54 @@ export const fieldAliases = {
     "актёр гонорары (₸ / ауысым)",
   ],
   shoeSize: ["размер обуви", "обувь", "shoe size", "wardrobe.shoesize", "аяқкиім өлшемі"],
-  clothingSize: ["размер одежды", "одежда", "clothing size", "wardrobe.jacketsize", "киім өлшемі"],
+  clothingSize: [
+    "размер одежды",
+    "размер одежды (xs–xl или цифра)",
+    "одежда",
+    "clothing size",
+    "wardrobe.jacketsize",
+    "киім өлшемі",
+  ],
 } as const;
 
 export type MappableField = keyof typeof fieldAliases;
+export const MAPPABLE_FIELDS = Object.keys(fieldAliases) as MappableField[];
 export type ColumnMap = Partial<Record<MappableField, string>>;
 
-const normalizeHeader = (value: string) => value.trim().toLocaleLowerCase("ru");
+const normalizeHeader = (value: string) => value.replace(/\s+/g, " ").trim().toLocaleLowerCase("ru");
+const PLACEHOLDER_RE = /^(нет|нету|не имеется|none|null|n\/a|-|—|\.+)$/i;
+
+function isPlaceholder(text: string): boolean {
+  const clean = text.trim();
+  return !clean || PLACEHOLDER_RE.test(clean) || /^в процессе/i.test(clean) || /^направлю/i.test(clean);
+}
 
 export function autoMapColumns(headers: string[]): ColumnMap {
   const result: ColumnMap = {};
+  const normalized = headers.map((raw) => ({ raw, norm: normalizeHeader(raw) }));
+
   for (const [field, aliases] of Object.entries(fieldAliases) as [MappableField, readonly string[]][]) {
-    const match = headers.find((header) => aliases.includes(normalizeHeader(header)));
-    if (match) result[field] = match;
+    const exact = normalized.find((h) => aliases.includes(h.norm));
+    if (exact) {
+      result[field] = exact.raw;
+      continue;
+    }
+    const partial = normalized.find((h) => aliases.some((alias) => alias.length >= 4 && h.norm.startsWith(alias)));
+    if (partial) {
+      result[field] = partial.raw;
+    }
   }
   return result;
 }
 
 export async function parseActorFile(file: File): Promise<Record<string, unknown>[]> {
   const extension = file.name.split(".").pop()?.toLowerCase();
-  if (!extension || !["csv", "xlsx", "xls"].includes(extension))
+  if (!extension || !["csv", "xlsx", "xls"].includes(extension)) {
     throw new Error("Поддерживаются только файлы CSV, XLSX и XLS.");
-  if (file.size > 15 * 1024 * 1024) throw new Error("Файл слишком большой. Максимальный размер — 15 МБ.");
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("Файл слишком большой. Максимальный размер — 15 МБ.");
+  }
   if (extension === "csv") {
     const text = await file.text();
     const parsed = Papa.parse<Record<string, unknown>>(text, {
@@ -66,8 +113,9 @@ export async function parseActorFile(file: File): Promise<Record<string, unknown
       skipEmptyLines: "greedy",
       transformHeader: (header) => header.trim(),
     });
-    if (parsed.errors.length)
+    if (parsed.errors.length && !parsed.data.length) {
       throw new Error(`Не удалось прочитать CSV: ${parsed.errors[0]?.message ?? "неизвестная ошибка"}`);
+    }
     return parsed.data;
   }
   const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
@@ -79,38 +127,88 @@ export async function parseActorFile(file: File): Promise<Record<string, unknown
 }
 
 export async function fetchGoogleSheet(url: string): Promise<Record<string, unknown>[]> {
-  const match = url.trim().match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  if (!match?.[1]) throw new Error("Введите корректную публичную ссылку Google Таблиц.");
-  const gid = new URL(url).hash.match(/gid=(\d+)/)?.[1] ?? "0";
-  const response = await fetch(`https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv&gid=${gid}`);
-  if (!response.ok) throw new Error("Не удалось загрузить таблицу. Проверьте, что доступ открыт по ссылке.");
-  const parsed = Papa.parse<Record<string, unknown>>(await response.text(), {
+  const trimmed = url.trim();
+  const match = trimmed.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (!match?.[1]) {
+    throw new Error("Введите корректную публичную ссылку Google Таблиц.");
+  }
+
+  const sheetId = match[1];
+  const gid = trimmed.match(/[?#&]gid=(\d+)/)?.[1];
+  const gidParam = gid ? `&gid=${gid}` : "";
+
+  const endpoints = [
+    `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${gidParam}`,
+    `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv${gidParam}`,
+  ];
+
+  let csvText = "";
+  let loaded = false;
+
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint);
+      if (!response.ok) continue;
+      const text = await response.text();
+      if (text.trimStart().startsWith("<!DOCTYPE") || text.trimStart().startsWith("<html")) {
+        throw new Error("Таблица закрыта. Откройте доступ «Все, у кого есть ссылка — Читатель».");
+      }
+      csvText = text;
+      loaded = true;
+      break;
+    } catch (err) {
+      if (err instanceof Error && err.message.includes("Таблица закрыта")) throw err;
+    }
+  }
+
+  if (!loaded) {
+    throw new Error("Не удалось загрузить таблицу. Проверьте, что доступ открыт по ссылке.");
+  }
+
+  const parsed = Papa.parse<Record<string, unknown>>(csvText, {
     header: true,
     skipEmptyLines: "greedy",
     transformHeader: (header) => header.trim(),
   });
-  if (parsed.errors.length) throw new Error("Таблица загружена, но её формат не удалось распознать.");
-  return parsed.data;
+
+  if (parsed.errors.length && !parsed.data.length) {
+    throw new Error("Таблица загружена, но её формат не удалось распознать.");
+  }
+
+  return parsed.data.filter((row) => Object.values(row).some((val) => String(val ?? "").trim() !== ""));
 }
 
 export function normalizeImageUrl(value: string): string {
-  const id = value.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/)?.[1];
-  return id ? `https://lh3.googleusercontent.com/d/${id}` : value;
+  const token = value.split(/[\s,;]+/).find((part) => /^https?:\/\//i.test(part)) ?? value.trim();
+  if (isPlaceholder(token)) return "";
+  const id = token.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/)?.[1];
+  return id ? `https://lh3.googleusercontent.com/d/${id}` : token;
 }
 
 export function normalizeVideoUrl(value: string): string {
-  const drive = value.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1];
+  const token = value.split(/[\s,;]+/).find((part) => /^https?:\/\//i.test(part)) ?? value.trim();
+  if (isPlaceholder(token) || !/^https?:\/\//i.test(token)) return "";
+  const drive = token.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1];
   if (drive) return `https://drive.google.com/file/d/${drive}/preview`;
-  const youtube = value.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/)?.[1];
-  return youtube ? `https://www.youtube.com/embed/${youtube}` : value;
+  const youtube = token.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]+)/)?.[1];
+  return youtube ? `https://www.youtube.com/embed/${youtube}` : token;
 }
 
 const asText = (value: unknown) => String(value ?? "").trim();
-const asNumber = (value: unknown, fallback: number) =>
-  (() => {
-    const n = Number(asText(value).replace(/\s/g, "").replace(",", "."));
-    return asText(value) && Number.isFinite(n) ? n : fallback;
-  })();
+
+const asNumber = (value: unknown, fallback: number): number => {
+  const raw = asText(value).replace(",", ".");
+  const match = raw.match(/\d+(?:\.\d+)?/);
+  if (!match) return fallback;
+  const n = Number(match[0]);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+function parseHeightCm(value: unknown, fallback: number): number {
+  const n = asNumber(value, fallback);
+  return n > 0 && n < 3 ? Math.round(n * 100) : Math.round(n);
+}
+
 const asGender = (value: unknown): ActorGender => {
   const text = asText(value).toLowerCase();
   return text.startsWith("м") || text === "male" || text === "ер"
@@ -119,6 +217,7 @@ const asGender = (value: unknown): ActorGender => {
       ? "female"
       : "other";
 };
+
 const asStatus = (value: unknown): ActorStatus => {
   const text = asText(value).toLowerCase();
   return text.includes("шорт")
@@ -131,17 +230,18 @@ const asStatus = (value: unknown): ActorStatus => {
 };
 
 export function parseDateOfBirth(value: string): Date | null {
-  const text = value.trim();
+  const text = value
+    .trim()
+    .replace(/г\.?р\.?$/i, "")
+    .trim();
   if (!text) return null;
-  // Formats YYYY-MM-DD or YYYY/MM/DD (from form and Google Sheets)
   const isoMatch = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  if (isoMatch && isoMatch[1] && isoMatch[2] && isoMatch[3]) {
+  if (isoMatch?.[1] && isoMatch[2] && isoMatch[3]) {
     const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
     if (Number.isFinite(d.getTime())) return d;
   }
-  // Formats DD.MM.YYYY, DD/MM/YYYY or DD-MM-YYYY
   const ruMatch = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
-  if (ruMatch && ruMatch[1] && ruMatch[2] && ruMatch[3]) {
+  if (ruMatch?.[1] && ruMatch[2] && ruMatch[3]) {
     const d = new Date(Number(ruMatch[3]), Number(ruMatch[2]) - 1, Number(ruMatch[1]));
     if (Number.isFinite(d.getTime())) return d;
   }
@@ -173,28 +273,34 @@ export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap
     const phone = contact.match(/\+?[\d\s()-]{7,}/)?.[0]?.trim();
     const image = normalizeImageUrl(asText(mapping.primaryPhotoUrl ? row[mapping.primaryPhotoUrl] : ""));
     const video = normalizeVideoUrl(asText(mapping.videoShowreelUrl ? row[mapping.videoShowreelUrl] : ""));
+
+    const gallery = [asText(row["Средний план (по пояс / до колен)"]), asText(row["Полный рост (вся фигура)"])]
+      .map(normalizeImageUrl)
+      .filter((url) => Boolean(url) && url !== image);
+
     const extras = Object.fromEntries(
       Object.entries(sourceRow)
-        .filter(([key, value]) => !known.has(key) && recordKey(key) !== "mimicryAtlas" && asText(value))
+        .filter(([key, value]) => !known.has(key) && recordKey(key) !== "mimicryAtlas" && !isPlaceholder(asText(value)))
         .map(([key, value]) => [fieldLabel(key), asText(value)]),
     );
+
     const rate = mapping.dayRate ? asNumber(row[mapping.dayRate], 0) : 0;
     const shoe = asText(mapping.shoeSize ? row[mapping.shoeSize] : "");
     const cloth = asText(mapping.clothingSize ? row[mapping.clothingSize] : "");
-    const weight = mapping.weight ? Number(asText(row[mapping.weight]).replace(",", ".")) : NaN;
+    const weight = mapping.weight ? asNumber(row[mapping.weight], 0) : 0;
     const rawDob = asText(mapping.dateOfBirth ? row[mapping.dateOfBirth] : "");
     const dob = parseDateOfBirth(rawDob);
     const computedAge = calculateAge(dob);
     const ageFromRow = mapping.age ? asNumber(row[mapping.age], 0) : 0;
-    const finalAge = computedAge ?? (ageFromRow > 0 ? ageFromRow : 18);
+    const finalAge = computedAge ?? (ageFromRow > 0 ? Math.round(ageFromRow) : 18);
     const city = asText(mapping.location ? row[mapping.location] : "");
 
     return {
-      ...(Number.isFinite(weight) && weight > 0 ? { weight } : {}),
+      ...(weight > 0 ? { weight } : {}),
       ...(rawDob ? { dateOfBirth: rawDob } : {}),
       wardrobe: {
-        ...(shoe ? { shoeSize: shoe } : {}),
-        ...(cloth ? { clothingSize: cloth } : {}),
+        ...(shoe && !isPlaceholder(shoe) ? { shoeSize: shoe } : {}),
+        ...(cloth && !isPlaceholder(cloth) ? { clothingSize: cloth } : {}),
         hairModificationAllowed: false,
       },
       financials: {
@@ -205,19 +311,21 @@ export function rowsToActors(rows: Record<string, unknown>[], mapping: ColumnMap
       },
       logistics: {
         cityOfOrigin: city,
-        readyForExpeditions: ["true", "Yes", "Да", "Иә"].includes(asText(row["travelReady"])),
+        readyForExpeditions: ["true", "Yes", "Да", "Иә", "Международно", "По Казахстану"].some((v) =>
+          asText(row["travelReady"] ?? row["Готовность к переезду / командировкам"]).includes(v),
+        ),
         unavailabilityDates: [],
       },
       id: `${fullName.toLowerCase().replace(/\W/g, "-")}-${index}`,
       fullName,
       gender: asGender(mapping.gender ? row[mapping.gender] : ""),
       age: finalAge,
-      height: asNumber(mapping.height ? row[mapping.height] : "", 170),
+      height: parseHeightCm(mapping.height ? row[mapping.height] : "", 170),
       location: city || "Не указан",
       contacts: { ...(contact ? { rawText: contact } : {}), ...(phone ? { phone } : {}) },
       primaryPhotoUrl: image,
-      galleryPhotoUrls: [],
-      mimicryAtlas: parseAtlas(asText(row["mimicryAtlas"])),
+      galleryPhotoUrls: gallery,
+      mimicryAtlas: parseAtlas(asText(row["mimicryAtlas"] ?? row["Атлас мимики (6–8 кадров)"])),
       ...(video ? { videoShowreelUrl: video } : {}),
       status: asStatus(row["Статус"] ?? row["status"]),
       rating: 0,
