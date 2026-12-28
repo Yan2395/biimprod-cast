@@ -8,6 +8,10 @@ import type { ActorProfile, PdfExportConfig } from "./types";
 
 type Rgb = [number, number, number];
 
+const PAGE_W = 210;
+const PAGE_H = 297;
+const MARGIN = 15;
+
 const COMPACT_START_Y = 30;
 const COMPACT_STEP_Y = 11;
 const COMPACT_MAX_Y = 274;
@@ -17,11 +21,6 @@ function detectImageFormat(dataUrl: string): "JPEG" | "PNG" {
   return /^data:image\/jpe?g/i.test(dataUrl) ? "JPEG" : "PNG";
 }
 
-function clipText(text: string, maxChars: number): string {
-  const clean = text.trim();
-  return clean.length > maxChars ? `${clean.slice(0, maxChars - 1).trimEnd()}…` : clean;
-}
-
 function sanitizeFileName(title: string): string {
   const clean = (title || "casting-presentation")
     .replace(/[\\/:*?"<>|]+/g, "")
@@ -29,6 +28,32 @@ function sanitizeFileName(title: string): string {
     .replace(/\s+/g, "-")
     .toLowerCase();
   return `${clean || "casting-presentation"}.pdf`;
+}
+
+/** Отрисовывает многострочный текст с ограничением по строкам и возвращает новую координату Y. */
+function drawWrappedBlock(
+  pdf: jsPDF,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines: number,
+): number {
+  const clean = text.trim();
+  if (!clean || maxLines <= 0) return y;
+
+  const lines = pdf.splitTextToSize(clean, maxWidth) as string[];
+  const visible = lines.slice(0, maxLines);
+
+  if (lines.length > maxLines) {
+    const lastIdx = visible.length - 1;
+    const lastLine = visible[lastIdx] ?? "";
+    visible[lastIdx] = `${lastLine.slice(0, Math.max(0, lastLine.length - 1)).trimEnd()}…`;
+  }
+
+  pdf.text(visible, x, y);
+  return y + visible.length * lineHeight;
 }
 
 async function imageData(url: string): Promise<string | null> {
@@ -80,8 +105,10 @@ export async function exportCastingPdf(
   pdf.addFont("DejaVuSans-Bold.ttf", "DejaVuSans", "bold");
 
   const dark = config.colorTheme === "dark";
-  const bg: Rgb = dark ? [11, 15, 25] :;
+  const minimal = config.colorTheme === "minimal";
+  const bg: Rgb = dark ? [11, 15, 25] : minimal ? [255, 255, 255] :;
   const fg: Rgb = dark ? [235, 238, 245] :;
+  const muted: Rgb = dark ? [148, 163, 184] :;
   const ruleColor: Rgb = dark ? [45, 55, 72] :;
 
   const logoData = config.logoUrl ? await imageData(config.logoUrl) : null;
@@ -96,47 +123,57 @@ export async function exportCastingPdf(
 
   const drawHeaderAndFooter = (pageNum: number) => {
     pdf.setFillColor(...bg);
-    pdf.rect(0, 0, 210, 297, "F");
+    pdf.rect(0, 0, PAGE_W, PAGE_H, "F");
 
-    let titleX = 15;
+    let titleX = MARGIN;
     if (logoData) {
       try {
-        pdf.addImage(logoData, detectImageFormat(logoData), 15, 8.5, 9, 9, undefined, "FAST");
+        pdf.addImage(logoData, detectImageFormat(logoData), MARGIN, 8.5, 9, 9, undefined, "FAST");
         titleX = 27;
       } catch {
-        // Fallback gracefully if image format is unsupported
+        // Игнорируем неподдерживаемый формат логотипа
       }
     }
 
+    // Левая часть шапки (ограничена шириной до центрального блока)
+    const maxTitleW = 72 - titleX;
     pdf.setTextColor(...fg);
     pdf.setFont("DejaVuSans", "bold");
-    pdf.setFontSize(11);
-    pdf.text((config.projectTitle || "CASTING PRESENTATION").toUpperCase(), titleX, 14, { maxWidth: 68 });
+    pdf.setFontSize(10.5);
+    const titleText = (config.projectTitle || "CASTING PRESENTATION").toUpperCase();
+    const shortTitle = (pdf.splitTextToSize(titleText, maxTitleW) as string[])[0] ?? titleText;
+    pdf.text(shortTitle, titleX, 13.5);
 
     pdf.setFont("DejaVuSans", "normal");
-    pdf.setFontSize(7);
-    pdf.setTextColor(120, 120, 120);
-    pdf.text("CASTING PRESENTATION", titleX, 18);
-    pdf.text("CONFIDENTIAL — CASTING DEPARTMENT", 105, 15, { align: "center" });
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(...muted);
+    pdf.text("CASTING PRESENTATION", titleX, 17.5);
 
-    const studioBadge = (config.clientName || config.agencyName || config.projectTitle || "").toUpperCase();
-    pdf.text(`PAGE ${pageNum} OF ${totalActorPages}${studioBadge ? ` · ${studioBadge}` : ""}`, 195, 15, {
-      align: "right",
-    });
+    // Центр шапки
+    pdf.text("CONFIDENTIAL — CASTING DEPARTMENT", PAGE_W / 2, 15, { align: "center" });
+
+    // Правая часть шапки
+    const studioBadge = (config.clientName || config.agencyName || "").toUpperCase();
+    const rightHeader = `PAGE ${pageNum} OF ${totalActorPages}${studioBadge ? ` · ${studioBadge}` : ""}`;
+    const shortRight = (pdf.splitTextToSize(rightHeader, 58) as string[])[0] ?? rightHeader;
+    pdf.text(shortRight, PAGE_W - MARGIN, 15, { align: "right" });
 
     pdf.setDrawColor(...ruleColor);
-    pdf.line(15, 21, 195, 21);
+    pdf.line(MARGIN, 21, PAGE_W - MARGIN, 21);
 
+    // Нижний колонтитул
     pdf.setFontSize(6.5);
-    pdf.setTextColor(130, 130, 130);
+    pdf.setTextColor(...muted);
     const copyrightOwner =
       [config.clientName, config.agencyName].filter(Boolean).join(" · ") ||
       (config.projectTitle ? `${config.projectTitle.toUpperCase()} PRODUCTION` : "CASTING DEPARTMENT");
 
-    pdf.text(`© ${new Date().getFullYear()} ${copyrightOwner}`, 15, 288);
-    pdf.text("FOR CASTING REVIEW ONLY · STRICTLY CONFIDENTIAL", 105, 288, { align: "center" });
-    pdf.text("ALL RIGHTS RESERVED", 195, 288, { align: "right" });
-    pdf.line(15, 284, 195, 284);
+    const shortCopyright =
+      (pdf.splitTextToSize(`© ${new Date().getFullYear()} ${copyrightOwner}`, 62) as string[])[0] ?? "";
+    pdf.text(shortCopyright, MARGIN, 288);
+    pdf.text("FOR CASTING REVIEW ONLY · STRICTLY CONFIDENTIAL", PAGE_W / 2, 288, { align: "center" });
+    pdf.text("ALL RIGHTS RESERVED", PAGE_W - MARGIN, 288, { align: "right" });
+    pdf.line(MARGIN, 284, PAGE_W - MARGIN, 284);
   };
 
   if (config.layoutTemplate === "compact_table") {
@@ -144,7 +181,10 @@ export async function exportCastingPdf(
     let y = COMPACT_START_Y;
     let currentPage = 1;
 
-    for (const actor of actors) {
+    for (let i = 0; i < actors.length; i += 1) {
+      const actor = actors[i];
+      if (!actor) continue;
+
       if (y > COMPACT_MAX_Y) {
         pdf.addPage();
         currentPage += 1;
@@ -152,13 +192,16 @@ export async function exportCastingPdf(
         y = COMPACT_START_Y;
       }
 
+      const num = `${String(i + 1).padStart(2, "0")}. `;
       pdf.setFont("DejaVuSans", "bold");
-      pdf.setFontSize(10);
+      pdf.setFontSize(9.5);
       pdf.setTextColor(...fg);
-      pdf.text(actor.fullName, 15, y, { maxWidth: 66 });
+      const nameLine = (pdf.splitTextToSize(num + actor.fullName, 66) as string[])[0] ?? actor.fullName;
+      pdf.text(nameLine, MARGIN, y);
 
       pdf.setFont("DejaVuSans", "normal");
       pdf.setFontSize(8);
+      pdf.setTextColor(...muted);
       const details = [
         config.visibleFields.showAge ? formatAge(actor.age) : "",
         config.visibleFields.showHeight ? `${actor.height} ${t("см")}` : "",
@@ -166,14 +209,16 @@ export async function exportCastingPdf(
       ]
         .filter(Boolean)
         .join(" · ");
-      pdf.text(details, 85, y, { maxWidth: 66 });
+      const detailsLine = (pdf.splitTextToSize(details, 64) as string[])[0] ?? details;
+      pdf.text(detailsLine, 84, y);
 
       if (!config.externalMode && config.visibleFields.showContacts && actor.contacts.phone) {
-        pdf.text(actor.contacts.phone, 155, y, { maxWidth: 40 });
+        const phoneLine = (pdf.splitTextToSize(actor.contacts.phone, 42) as string[])[0] ?? actor.contacts.phone;
+        pdf.text(phoneLine, PAGE_W - MARGIN, y, { align: "right" });
       }
 
       pdf.setDrawColor(...ruleColor);
-      pdf.line(15, y + 3, 195, y + 3);
+      pdf.line(MARGIN, y + 3, PAGE_W - MARGIN, y + 3);
       y += COMPACT_STEP_Y;
     }
   } else {
@@ -188,11 +233,14 @@ export async function exportCastingPdf(
         if (!actor) continue;
 
         const hero = perPage === 1;
-        const x = hero ? 22 : 15 + (i % 2) * 93;
-        const y = hero ? 32 : 30 + Math.floor(i / 2) * 126;
-        const w = hero ? 88 : 78;
-        const h = hero ? 116 : 88;
-        const maxTextW = hero ? 72 : w;
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+
+        const x = hero ? 20 : MARGIN + col * 93;
+        const y = hero ? 32 : 28 + row * 127;
+        const w = hero ? 86 : 87;
+        const h = hero ? 114 : 84;
+        const cardBottomLimit = hero ? 276 : y + 123;
 
         const photo = actor.primaryPhotoUrl ? await imageData(actor.primaryPhotoUrl) : null;
         if (photo) {
@@ -207,65 +255,95 @@ export async function exportCastingPdf(
           pdf.rect(x, y, w, h, "F");
         }
 
-        const tx = hero ? 118 : x;
-        const ty = hero ? 38 : y + h + 6;
+        // Динамический текстовый поток с расчётом высоты каждой строки
+        const tx = hero ? 114 : x;
+        const maxTextW = hero ? 76 : w;
+        let cursorY = hero ? 38 : y + h + 5.5;
 
+        // 1. Номер и имя актёра
         pdf.setTextColor(...fg);
         pdf.setFont("DejaVuSans", "bold");
-        pdf.setFontSize(hero ? 16 : 10);
+        pdf.setFontSize(hero ? 15 : 9.5);
         const prefix = `${String(start + i + 1).padStart(2, "0")}. `;
-        pdf.text(prefix + actor.fullName.toUpperCase(), tx, ty, { maxWidth: maxTextW });
+        cursorY = drawWrappedBlock(
+          pdf,
+          prefix + actor.fullName.toUpperCase(),
+          tx,
+          cursorY,
+          maxTextW,
+          hero ? 6.2 : 4.2,
+          hero ? 2 : 1,
+        );
+        cursorY += 1;
 
-        pdf.setFont("DejaVuSans", "normal");
-        pdf.setFontSize(8);
-        pdf.setTextColor(120, 120, 120);
+        // 2. Возраст, рост, город
         const details = [
           config.visibleFields.showAge ? formatAge(actor.age) : "",
           config.visibleFields.showHeight ? `${actor.height} ${t("см")}` : "",
           config.visibleFields.showLocation ? actor.location : "",
-        ]
-          .filter(Boolean)
-          .join(" · ");
-        pdf.text(details, tx, ty + 6, { maxWidth: maxTextW });
-
-        if (!config.externalMode && config.visibleFields.showNotes && actor.directorNotes) {
-          pdf.setFontSize(7.5);
-          pdf.setTextColor(...fg);
-          pdf.text(clipText(actor.directorNotes, hero ? 160 : 75), tx, ty + 12, { maxWidth: maxTextW });
-        }
-
-        if (!config.externalMode && config.visibleFields.showContacts) {
-          const contact = [
-            actor.contacts.phone,
-            actor.dayRate > 0 ? `${actor.dayRate.toLocaleString("ru-RU")} ₸` : "",
-          ]
-            .filter(Boolean)
-            .join(" · ");
-
-          if (contact) {
-            pdf.setFontSize(7.5);
-            pdf.setTextColor(120, 120, 120);
-            pdf.text(contact, tx, ty + (hero ? 26 : 19), { maxWidth: maxTextW });
-          }
-        }
-
-        if (config.visibleFields.showQrCodeVideo && /^https?:\/\//i.test(actor.videoShowreelUrl)) {
-          try {
-            const qr = await QRCode.toDataURL(actor.videoShowreelUrl.trim(), { margin: 1 });
-            const qx = hero ? tx : x + w - 18;
-            const qy = hero ? 100 : y + h - 18;
-            pdf.addImage(qr, "PNG", qx, qy, 16, 16);
-          } catch {
-            // Ignore invalid QR URL
-          }
-        }
-      }
-    }
-  }
-
-  if (budgetReport) {
-    appendBudgetPages(pdf, config, budgetReport);
-  }
-
-  pdf.save(sanitizeFileName(config.projectTitle));
+]
+.filter(Boolean)
+.join(" · ");
+if (details) {
+pdf.setFont("DejaVuSans", "normal");
+pdf.setFontSize(hero ? 8.5 : 7.5);
+pdf.setTextColor(...muted);
+cursorY = drawWrappedBlock(pdf, details, tx, cursorY, maxTextW, hero ? 4.2 : 3.6, 1);
+cursorY += 1.2;
+}
+// 3. Заметки режиссёра (скрываются во внешнем режиме)
+if (!config.externalMode && config.visibleFields.showNotes && actor.directorNotes) {
+pdf.setFont("DejaVuSans", "normal");
+pdf.setFontSize(hero ? 8 : 7);
+pdf.setTextColor(...fg);
+const notesLimitY = hero ? 102 : cardBottomLimit - 5;
+const availLines = Math.max(0, Math.floor((notesLimitY - cursorY) / (hero ? 4 : 3.3)));
+if (availLines > 0) {
+cursorY = drawWrappedBlock(
+pdf,
+actor.directorNotes,
+tx,
+cursorY,
+maxTextW,
+hero ? 4 : 3.3,
+Math.min(hero ? 10 : 2, availLines),
+);
+cursorY += 1.2;
+}
+}
+// 4. Контакты и ставка (скрываются во внешнем режиме)
+if (!config.externalMode && config.visibleFields.showContacts && cursorY <= cardBottomLimit) {
+const rawRate = actor.dayRate ?? (actor as { financials?: { dayRate?: number } }).financials?.dayRate ?? 0;
+const contact = [actor.contacts.phone, rawRate > 0 ? ${rawRate.toLocaleString("ru-RU")} ₸ : ""]
+.filter(Boolean)
+.join(" · ");
+if (contact) {
+pdf.setFont("DejaVuSans", "normal");
+pdf.setFontSize(hero ? 8 : 7);
+pdf.setTextColor(...muted);
+drawWrappedBlock(pdf, contact, tx, cursorY, maxTextW, 3.6, 1);
+}
+}
+// 5. QR-код видеовизитки
+const showreel = actor.videoShowreelUrl?.trim() ?? "";
+if (config.visibleFields.showQrCodeVideo && /^https?:///i.test(showreel)) {
+try {
+const qr = await QRCode.toDataURL(showreel, { margin: 1 });
+const qrSize = hero ? 22 : 15;
+const qx = hero ? tx : x + w - qrSize - 1.5;
+const qy = hero ? 124 : y + h - qrSize - 1.5;
+pdf.setFillColor(255, 255, 255);
+pdf.rect(qx - 1, qy - 1, qrSize + 2, qrSize + 2, "F");
+pdf.addImage(qr, "PNG", qx, qy, qrSize, qrSize);
+} catch {
+// Игнорируем невалидный QR URL
+}
+}
+}
+}
+}
+if (budgetReport) {
+appendBudgetPages(pdf, config, budgetReport);
+}
+pdf.save(sanitizeFileName(config.projectTitle));
 }
