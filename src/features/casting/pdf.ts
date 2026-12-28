@@ -280,7 +280,7 @@ export async function exportCastingPdf(
         const details = [
           config.visibleFields.showAge ? formatAge(actor.age) : "",
           config.visibleFields.showHeight ? `${actor.height} ${t("см")}` : "",
-          config.visibleFields.showLocation ? actor.location : "",
+config.visibleFields.showLocation ? actor.location : "",
 ]
 .filter(Boolean)
 .join(" · ");
