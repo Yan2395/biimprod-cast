@@ -3,21 +3,25 @@ export type Lang = "kk" | "ru" | "en";
 
 export interface IntakeForm {
   legalName: string; stageName: string; pronouns: string; dateOfBirth: string; playableAgeMin: string; playableAgeMax: string;
-  city: string; country: string; phone: string; email: string; agentInfo: string; emergencyContact: string;
+  city: string; country: string; citizenship: string; phone: string; email: string; hasAgent: boolean; agentInfo: string; emergencyContact: string;
   units: "metric" | "imperial"; gender: string; ethnicity: string; height: string; heightIn: string; weight: string; eyeColor: string; hairColor: string;
-  chest: string; waist: string; hips: string; shoeSize: string; jacketSize: string; tattoosOrScars: string;
+  hairLength: string; facialHair: string; chest: string; waist: string; hips: string; headCircumference: string; shoeSize: string; jacketSize: string; tattoosOrScars: string;
+  piercingOrBraces: string; allergiesAndMedical: string; mediumShotUrl: string; fullBodyPhotoUrl: string;
   hairCut: boolean; hairDye: boolean; hairShave: boolean;
-  unionStatus: string; instagram: string; showreelUrl: string; imdbUrl: string; education: string; filmography: string;
-  languages: string; accents: string; stuntSkills: string; instruments: string; driverLicense: string; passportExpiry: string;
+  unionStatus: string; instagram: string; tiktok: string; youtubeUrl: string; showreelUrl: string; portfolioUrl: string; imdbUrl: string; education: string; filmography: string; experienceCategories: string[];
+  languages: string; languageKk: string; languageRu: string; languageEn: string; accents: string; skills: string[]; swimmingLevel: string; horseRidingLevel: string;
+  stuntSkills: string; instruments: string; driverLicense: string; drivingTransmission: string; stuntDouble: string; skillsNotes: string; passportExpiry: string;
+  parallelProjects: string; availableForFilming: string; travelScope: string; taxStatus: string; cateringAndRider: string;
   unavailableDates: string; travelReady: boolean; intimacy: "none" | "simulated" | "partial" | "full"; intimacyNotes: string;
   signature: string; consent: boolean; primaryPhotoUrl: string; dayRate: string; mimicryAtlas: string;
 }
 
 export const emptyIntake: IntakeForm = {
-  legalName: "", stageName: "", pronouns: "", dateOfBirth: "", playableAgeMin: "", playableAgeMax: "", city: "", country: "", phone: "", email: "", agentInfo: "", emergencyContact: "",
-  units: "metric", gender: "", ethnicity: "", height: "", heightIn: "", weight: "", eyeColor: "", hairColor: "", chest: "", waist: "", hips: "", shoeSize: "", jacketSize: "", tattoosOrScars: "",
-  hairCut: false, hairDye: false, hairShave: false, unionStatus: "non_union", instagram: "", showreelUrl: "", imdbUrl: "", education: "", filmography: "",
-  languages: "", accents: "", stuntSkills: "", instruments: "", driverLicense: "", passportExpiry: "", unavailableDates: "", travelReady: false, intimacy: "none", intimacyNotes: "", signature: "", consent: false, primaryPhotoUrl: "", dayRate: "", mimicryAtlas: "[]",
+  legalName: "", stageName: "", pronouns: "", dateOfBirth: "", playableAgeMin: "", playableAgeMax: "", city: "", country: "", citizenship: "", phone: "", email: "", hasAgent: false, agentInfo: "", emergencyContact: "",
+  units: "metric", gender: "", ethnicity: "", height: "", heightIn: "", weight: "", eyeColor: "", hairColor: "", hairLength: "", facialHair: "", chest: "", waist: "", hips: "", headCircumference: "", shoeSize: "", jacketSize: "", tattoosOrScars: "", piercingOrBraces: "", allergiesAndMedical: "", mediumShotUrl: "", fullBodyPhotoUrl: "",
+  hairCut: false, hairDye: false, hairShave: false, unionStatus: "non_union", instagram: "", tiktok: "", youtubeUrl: "", showreelUrl: "", portfolioUrl: "", imdbUrl: "", education: "", filmography: "", experienceCategories: [],
+  languages: "", languageKk: "", languageRu: "", languageEn: "", accents: "", skills: [], swimmingLevel: "", horseRidingLevel: "", stuntSkills: "", instruments: "", driverLicense: "", drivingTransmission: "", stuntDouble: "", skillsNotes: "", passportExpiry: "",
+  parallelProjects: "", availableForFilming: "", travelScope: "", taxStatus: "", cateringAndRider: "", unavailableDates: "", travelReady: false, intimacy: "none", intimacyNotes: "", signature: "", consent: false, primaryPhotoUrl: "", dayRate: "", mimicryAtlas: "[]",
 };
 
 export function normalizeInstagram(v: string): string {
@@ -46,6 +50,12 @@ export function toRecord(f: IntakeForm): Record<string, string | number | boolea
     instruments: f.instruments, driverLicense: f.driverLicense, passportExpiry: f.passportExpiry, unavailableDates: f.unavailableDates, travelReady: f.travelReady,
     intimacyBoundary: f.intimacy, intimacyNotes: f.intimacyNotes, signed: Boolean(f.signature), consent: f.consent,
     primaryPhotoUrl: f.primaryPhotoUrl, dayRate: num(f.dayRate), mimicryAtlas: f.mimicryAtlas,
+    citizenship: f.citizenship, hasAgent: f.hasAgent, hairLength: f.hairLength, facialHair: f.facialHair, headCircumference: num(f.headCircumference),
+    piercingOrBraces: f.piercingOrBraces, allergiesAndMedical: f.allergiesAndMedical, mediumShotUrl: f.mediumShotUrl, fullBodyPhotoUrl: f.fullBodyPhotoUrl,
+    tiktok: f.tiktok, youtubeUrl: f.youtubeUrl, portfolioUrl: f.portfolioUrl, experienceCategories: f.experienceCategories.join(", "),
+    languageKk: f.languageKk, languageRu: f.languageRu, languageEn: f.languageEn, skills: f.skills.join(", "), swimmingLevel: f.swimmingLevel,
+    horseRidingLevel: f.horseRidingLevel, drivingTransmission: f.drivingTransmission, stuntDouble: f.stuntDouble, skillsNotes: f.skillsNotes,
+    parallelProjects: f.parallelProjects, travelScope: f.travelScope, availableForFilming: f.availableForFilming, taxStatus: f.taxStatus, cateringAndRider: f.cateringAndRider,
   };
 }
 
